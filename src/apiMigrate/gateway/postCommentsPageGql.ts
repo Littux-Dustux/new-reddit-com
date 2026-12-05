@@ -18,6 +18,11 @@ import { MAX_COMMENTS_DEPTH } from "../../constants";
 const logger = getLogger('postCommentsGql');
 const fetchedPostIds = new Set<string>();
 
+if (clientConfig.ui.commentMaxDepth > MAX_COMMENTS_DEPTH) 
+	clientConfig.ui.commentMaxDepth = MAX_COMMENTS_DEPTH;
+else if (clientConfig.ui.commentMaxDepth < 0)
+	clientConfig.ui.commentMaxDepth = 10;
+
 async function fetchPost(id: string): Promise<PostsByIdsQuery_postsInfoByIds> {
 	const data = await gqlFetch<PostsByIdsQuery, PostsByIdsQueryVariables>(
 		'PostsByIds', '0e471495bcba33554b6c540b3cf1cae23dd5432a8b741dddc7fd6717dc2520a7',
@@ -81,13 +86,13 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 		const isPreload = params.truncate === '25' || !subredditName;
 		const gqlVars = {
 			sortType: (params.sort?.toUpperCase() as CommentSort) ?? undefined,
-			maxDepth: clientConfig.ui.commentMaxDepth,
+			maxDepth: Math.min(clientConfig.ui.commentMaxDepth, 10),
 			count: userPrefs?.num_comments ?? 100,
 			includeIsGildable: true,
 			includeVideoPlaybackInComments: true,
 			includePremiumAvatarTreatment: true,
 			focusedCommentContext: focusedCommentId ? { commentId: focusedCommentId } : undefined,
-			numParents: 0,
+			numParents: 4,
 			...(isPreload && {
 				count: 25,
 				truncate: 25,
@@ -97,23 +102,25 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 
 		if (postFromState?.discussionType === "CHAT") gqlVars.sortType = "LIVE";
 		if (focusedCommentId) {
-			if (params.context) {
-				useCommentsChildrenQuery = true;
-				gqlVars.numParents = Number(params.context);
-				gqlVars.maxDepth = Math.min(MAX_COMMENTS_DEPTH - gqlVars.numParents, 10);
-
+			const state = getState().features.comments.models;
+			const cm = state[focusedCommentId];
+			if (cm) {
+				if (state[cm.parentId]) gqlVars.numParents = 0;
+				useCommentsChildrenQuery = !(
+					cm.parentId == null || cm.parentId.startsWith('t3') || (
+						clientConfig.ui.commentMaxDepth > 4
+						&& cm.depth < (clientConfig.ui.commentMaxDepth-4)
+					)
+				);
 			} else {
-				const commentFromState = getState().features.comments.models[focusedCommentId];
-				if (
-					commentFromState &&
-					clientConfig.ui.commentMaxDepth > 4 &&
-					commentFromState.depth < (clientConfig.ui.commentMaxDepth-4)
-				) {
-					gqlVars.numParents = 4;
-					gqlVars.maxDepth = 10;
-				} else {
-					useCommentsChildrenQuery = true;
-				}
+				useCommentsChildrenQuery = true;
+			}
+
+			if (params.context) {
+				gqlVars.numParents = Math.min(10, Number(params.context));
+				const newDepth = gqlVars.maxDepth + gqlVars.numParents;
+				if (newDepth < 11)
+					gqlVars.maxDepth = newDepth;
 			}
 		}
 
@@ -162,6 +169,7 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 		} else if (e && (e as any).status && (e as any).jsonResponse) {
 			return e as { jsonResponse: string, status: number };
 		} else {
+			fetchedPostIds.delete(postId);
 			logger.crt(`Error fetching ${params.truncate === '0' ? "crossposted post info" : "GraphQL post comments"}: ${errToStr(e)}`);
 			throw e;
 		}

@@ -10,7 +10,9 @@ import { convertGqlMediaAssets } from "./common";
 import { getAuthorFlairFromGqlThing } from "./flair";
 import { mapModerationInfoCommon } from "./moderationInfo";
 import { MAX_COMMENTS_DEPTH } from "../../../../constants";
+import { FormattingFlag, type RichTextContent } from "../../types/richtext";
 
+const languageName = new Intl.DisplayNames(['en'], { type: 'language' });
 
 export function addGqlCommentToState(
 	state: CommentTreeState,
@@ -36,6 +38,19 @@ export function addGqlCommentToState(
 
 	switch (node.__typename) {
 		case "Comment":
+			const rtjson: RichTextContent = JSON.parse(node.content.richtext);
+			if (node.content.translationInfo.isTranslated) {
+				const langName = languageName.of(node.languageCode) || 'unknown';
+				const translationNotice = `(Translated from ${langName})`;
+				rtjson.document.push({
+					e: 'par', c: [{
+						e: "text",
+						t: translationNotice,
+						f: [[FormattingFlag.italic, 17, langName.length]]
+					}]
+				});
+			}
+
 			const author = node.authorInfo?.__typename === "Redditor" ? node.authorInfo : null;
 			state.comments[node.id] = {
 				...(node.awardings && processAwards(node.awardings)),
@@ -67,7 +82,7 @@ export function addGqlCommentToState(
 				media: {
 					// @ts-ignore
 					mediaMetadata: convertGqlMediaAssets(node.content.richtextMedia, false),
-					richtextContent: JSON.parse(node.content.richtext),
+					richtextContent: rtjson,
 					rteMode: node.content.typeHint.toLowerCase(),
 					type: "rtjson"
 				},
