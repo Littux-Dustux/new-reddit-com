@@ -2,7 +2,7 @@ import { getLogger } from "../logging";
 import { getState } from "../main";
 import { isLoggedIn } from "../state";
 import { getLoidState } from "../state/utils";
-import { convertHeadersStringToObject } from "../utils";
+import { convertHeadersStringToObject } from "../utils/misc";
 
 export let redditSession: { value: string | null } = { value: null };
 export let loid: { value: string | null } = { value: null };

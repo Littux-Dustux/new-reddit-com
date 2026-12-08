@@ -4,10 +4,10 @@ import { RedditAPIError } from "../../api/restErr";
 import type { GetModSubredditFeedPostElementsQuery, SubredditFeedElementsQuery, AdContextInput, FeedContextInput, GetModSubredditFeedPostElementsQueryVariables, PostFeedRange, PostFeedSort, SubredditFeedElementsQueryVariables } from "../../api/types/gql";
 import { getLogger } from "../../logging";
 import { getState } from "../../main";
-import { errToStr } from "../../utils";
+import { errToStr } from "../../utils/misc";
 import { postsListingGql } from "./mappers/gql/listing";
 import { subredditPostsPage } from "./subredditPostsPage";
-import { fetchSubredditPageExtra } from "./utils";
+import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
 
 const logger = getLogger("subredditPostsPageGql");
 const adhocMultiNames = new Set(["all", "popular", "mod", "friends"])

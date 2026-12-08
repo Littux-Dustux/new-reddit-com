@@ -1,7 +1,7 @@
 import type { AnimatedImageAssetR2 } from "../apiMigrate/gateway/types/common";
 import { getLogger } from "../logging";
 import { clientConfig } from "../features/settings";
-import { chunkIterable } from "../utils";
+import { chunkIterable } from "../utils/misc";
 
 type GiphyGif = {
 	id: string;

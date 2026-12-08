@@ -6,10 +6,10 @@ import type { GetDevvitPostDataQuery } from "../../api/types/gql";
 import { getLogger } from "../../logging";
 import { getState } from "../../main";
 import { clientConfig } from "../../features/settings";
-import { errToStr } from "../../utils";
+import { errToStr } from "../../utils/misc";
 import { moreComments, postAndCommentsListing, postComments } from "./mappers/listing";
 import { type CommentsPageState } from "./types/state";
-import { fetchSubredditPageExtra } from "./utils";
+import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
 
 
 const logger = getLogger('postComments');

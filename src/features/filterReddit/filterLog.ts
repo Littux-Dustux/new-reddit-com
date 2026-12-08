@@ -1,5 +1,5 @@
 import { getLogger } from "../../logging";
-import { truncText } from "../../utils";
+import { truncText } from "../../utils/misc";
 import type { PostFilter, SubredditFilterStandalone } from "./types";
 
 const logger = getLogger("filterReddit");

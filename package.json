@@ -14,11 +14,14 @@
   "devDependencies": {
     "@types/commonmark": "^0.27.10",
     "@types/tampermonkey": "^5.0.5",
+    "micromark-util-types": "^2.0.3",
     "typescript": "^6.0.2",
     "vite": "^8.0.3",
     "vite-plugin-dts": "^4.5.4"
   },
   "dependencies": {
-    "commonmark": "^0.31.2"
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm-autolink-literal": "^2.1.2",
+    "micromark-extension-gfm-autolink-literal": "^2.1.0"
   }
 }

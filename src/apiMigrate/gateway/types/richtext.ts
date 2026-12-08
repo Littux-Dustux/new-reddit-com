@@ -34,7 +34,7 @@ export declare const SPOILER_TEXT_ELEMENT = "spoilertext";
 export type SpoilerText = { e: typeof SPOILER_TEXT_ELEMENT; c: PlainText[] };
 export type TextNode = PlainText | SpoilerText;
 export declare const PARAGRAPH_ELEMENT = "par";
-export type ParagraphContentNode = TextNode | Image | AnimatedImage;
+export type ParagraphContentNode = TextNode | Image | AnimatedImage | Video;
 export type Paragraph = { e: typeof PARAGRAPH_ELEMENT; c: ParagraphContentNode[] };
 export type HeadingText = RawText | Link | RedditLink;
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -42,13 +42,13 @@ export declare const HEADING_ELEMENT = "h";
 export type Heading = { e: typeof HEADING_ELEMENT; l: HeadingLevel; c?: HeadingText[] };
 export declare const HORIZONTAL_RULE_ELEMENT = "hr";
 export type HorizontalRule = { e: typeof HORIZONTAL_RULE_ELEMENT };
-export type BlockQuoteNode = BlockQuote | CodeBlock | Heading | List | Paragraph | Table;
+export type BlockQuoteNode = BlockQuote | CodeBlock | Heading | HorizontalRule | List | Paragraph | Table | Media;
 export declare const BLOCK_QUOTE_ELEMENT = "blockquote";
 export type BlockQuote = { e: typeof BLOCK_QUOTE_ELEMENT; c: BlockQuoteNode[]; a?: TextNode };
 export declare const CODE_BLOCK_ELEMENT = "code";
 export type CodeBlock = { e: typeof CODE_BLOCK_ELEMENT; c: RawText[]; l?: string };
 export declare const LIST_ITEM_ELEMENT = "li";
-export type ListChild = BlockQuote | CodeBlock | Heading | HorizontalRule | List | Paragraph | Table;
+export type ListChild = BlockQuote | CodeBlock | Heading | HorizontalRule | List | Paragraph | Table | Media;
 export type ListItem = { e: typeof LIST_ITEM_ELEMENT; c?: ListChild[] };
 export declare const LIST_ELEMENT = "list";
 /**
@@ -84,7 +84,7 @@ export declare const LIST_ELEMENT = "list";
  * you can try out http://spec.commonmark.org/dingus/
  */
 export type List = { e: typeof LIST_ELEMENT; o: boolean; c: ListItem[] };
-export type TableCellText = Text | Link | RedditLink | SpoilerText | Image | AnimatedImage;
+export type TableCellText = Text | Link | RedditLink | SpoilerText | Image | AnimatedImage | Video;
 export type TableCell = { c?: TableCellText[] };
 export declare const COLUMN_ALIGN_LEFT = "L";
 export declare const COLUMN_ALIGN_RIGHT = "R";

@@ -1,601 +1,363 @@
-// @ts-nocheck
-import { Parser, Node as CMNode } from "commonmark";
-import type {
-	Document,
-	DocumentNode,
-	Paragraph,
-	Heading,
-	HeadingLevel,
-	HeadingText,
-	HorizontalRule,
-	BlockQuote,
-	BlockQuoteNode,
-	CodeBlock,
-	List,
-	ListItem,
-	ListChild,
-	Table,
-	TableHeaderRow,
-	TableRow,
-	TableCellText,
-	ColumnAlignment,
-	Media,
-	Image,
-	AnimatedImage,
-	Video,
-	ParagraphContentNode,
-	TextNode,
-	PlainText,
-	Text,
-	RawText,
-	Link,
-	RedditLink,
-	SpoilerText,
-	FormatRange,
-	RichTextContent,
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmAutolinkLiteral } from "micromark-extension-gfm-autolink-literal";
+import { gfmAutolinkLiteralFromMarkdown } from "mdast-util-gfm-autolink-literal";
+import { spoilerFromMarkdown, spoilerSyntax } from "./spoilerMarkdown";
+import {
+	FormattingFlag,
+	type AnimatedImage,
+	type BlockQuote,
+	type CodeBlock,
+	type DocumentNode,
+	type FormatRange,
+	type Heading,
+	type HeadingText,
+	type HorizontalRule,
+	type Image,
+	type Link,
+	type List,
+	type ListChild,
+	type ListItem,
+	type Media,
+	type ParagraphContentNode,
+	type PlainText,
+	type RichTextContent,
+	type Table,
+	type TableCell,
+	type TableCellText,
+	type Video,
+	type BlockQuoteNode,
 } from "../types/richtext";
-import { FormattingFlag } from "../types/richtext";
 
 
-const parser = new Parser();
-/**
- * Converts a Markdown string into a RichTextContent object.
- */
-export function markdownToRichText(markdown: string, mediaMetadata: Record<string, any> = {}): RichTextContent {
-	const parsedAst = parser.parse(markdown);
-	const mediaIds = new Set(Object.keys(mediaMetadata));
 
-	const document = parseBlockNodes(parsedAst.firstChild, mediaIds);
+type MarkdownNode = {
+	type: string;
+	value?: string;
+	children?: MarkdownNode[];
+	url?: string;
+	title?: string | null;
+	alt?: string | null;
+	ordered?: boolean;
+	lang?: string | null;
+	depth?: number;
+	align?: (string | null)[];
+};
 
-	return { document };
+type MediaMetadata = {
+	e?: string;
+	m?: string;
+};
+
+function getChildren(node: MarkdownNode): MarkdownNode[] {
+	return node.children ?? [];
 }
 
+function mediaFromPreviewLink(
+	node: MarkdownNode,
+	mediaMetadata: Record<string, unknown>,
+): Image | AnimatedImage | undefined {
+	const previewUrl = node.type === "text"
+		? node.value?.trim()
+		: node.type === "link" && node.children?.length === 1 && node.children[0]?.type === "text"
+			? node.url
+			: undefined;
+	if (!previewUrl) return undefined;
 
-function parseBlockNodes(node: CMNode | null, mediaIds: Set<string>): DocumentNode[] {
-	const nodes: DocumentNode[] = [];
-	let curr = node;
+	const match = /^https:\/\/preview\.redd\.it\/([A-Za-z0-9_-]+)\.(png|gif|jpe?g)(?:\?[^\s#]*)?(?:#\S*)?$/i.exec(previewUrl);
+	const assetId = match?.[1];
+	const extension = match?.[2]?.toLowerCase();
+	if (!assetId || !extension) return undefined;
 
-	while (curr) {
-		switch (curr.type) {
-			case "paragraph": {
-				const inlineContent = parseInlineContent(curr);
+	const metadata = mediaMetadata[assetId];
+	if (!metadata || typeof metadata !== "object") return undefined;
 
-				// If the paragraph is a single plain text node that is a preview.redd.it URL
-				// (no whitespace), convert it to an image media node using the captured id.
-				const previewRegex = /^https:\/\/preview\.redd\.it\/([A-Za-z0-9]+)\.[A-Za-z0-9]+(?:\?.*)?$/;
-
-				if (inlineContent.length === 1 && inlineContent[0].e === "text") {
-					const txt = (inlineContent[0] as any).t || "";
-					const match = previewRegex.exec(txt.trim());
-					if (match?.[1] && mediaIds.has(match[1])) {
-						nodes.push({ e: "img", id: match[1] });
-						break;
-					}
-				}
-
-				// Standalone media (images, gifs, videos) in a paragraph are lifted to top-level DocumentNodes
-				if (
-					inlineContent.length === 1 &&
-					// @ts-ignore
-					(inlineContent[0].e === "img" || inlineContent[0].e === "gif" || inlineContent[0].e === "video")
-				) {
-					nodes.push(inlineContent[0] as Media);
-				} else {
-					nodes.push({ e: "par", c: inlineContent as ParagraphContentNode[] });
-				}
-				break;
-			}
-
-			case "heading": {
-				const headingText = parseHeadingContent(curr);
-				const level = Math.min(Math.max(curr.level || 1, 1), 6) as HeadingLevel;
-				const headingNode: Heading = { e: "h", l: level, ...(headingText.length > 0 ? { c: headingText } : {}) };
-				nodes.push(headingNode);
-				break;
-			}
-
-			case "thematic_break": {
-				nodes.push({ e: "hr" });
-				break;
-			}
-
-			case "block_quote": {
-				const children = parseBlockNodes(curr.firstChild) as BlockQuoteNode[];
-				nodes.push({ e: "blockquote", c: children });
-				break;
-			}
-
-			case "code_block": {
-				const codeBlock: CodeBlock = {
-					e: "code",
-					c: [{ e: "raw", t: curr.literal || "" }],
-					...(curr.info && curr.info.trim() ? { l: curr.info.trim() } : {}),
-				};
-				nodes.push(codeBlock);
-				break;
-			}
-
-			case "list": {
-				const items: ListItem[] = [];
-				let itemNode = curr.firstChild;
-
-				while (itemNode) {
-					if (itemNode.type === "item") {
-						const children = parseBlockNodes(itemNode.firstChild) as ListChild[];
-						items.push({ e: "li", ...(children.length > 0 ? { c: children } : {}) });
-					}
-					itemNode = itemNode.next;
-				}
-
-				const listNode: List = { e: "list", o: curr.listType === "ordered", c: items };
-				nodes.push(listNode);
-				break;
-			}
-
-			case "table": {
-				nodes.push(parseTableNode(curr));
-				break;
-			}
-
-			default:
-				// Skip unhandled block nodes or traverse children
-				if (curr.firstChild) {
-					nodes.push(...parseBlockNodes(curr.firstChild));
-				}
-				break;
-		}
-
-		curr = curr.next;
-	}
-
-	return nodes;
+	const media = metadata as MediaMetadata;
+	const isGif = extension === "gif" || media.e === "AnimatedImage" || media.m?.toLowerCase() === "image/gif";
+	return isGif ? { e: "gif", id: assetId } : { e: "img", id: assetId };
 }
 
-// -----------------------------------------------------------------------------
-// Inline Parsing
-// -----------------------------------------------------------------------------
+function textNodes(text: string, flags: FormattingFlag[] = []): PlainText[] {
+	if (!text) return [];
 
-function parseInlineContent(parent: CMNode): (ParagraphContentNode | TableCellText)[] {
-	const results: (ParagraphContentNode | TableCellText)[] = [];
-	let textBuffer = "";
-	let ranges: FormatRange[] = [];
-	let currentFlags = 0;
-
-	function flushText() {
-		if (!textBuffer) return;
-		const textToProcess = textBuffer;
-		const rangesToProcess = [...ranges];
-		textBuffer = "";
-		ranges = [];
-
-		results.push(...processTextAndFormatting(textToProcess, rangesToProcess));
-	}
-
-	function addText(str: string) {
-		if (!str) return;
-		const start = textBuffer.length;
-		const len = str.length;
-		if (currentFlags > 0) {
-			ranges.push([currentFlags, start, len]);
-		}
-		textBuffer += str;
-	}
-
-	function walkInline(node: CMNode | null) {
-		let curr = node;
-		while (curr) {
-			switch (curr.type) {
-				case "text":
-					addText(curr.literal || "");
-					break;
-
-				case "softbreak":
-					addText(" ");
-					break;
-
-				case "linebreak":
-					flushText();
-					results.push({ e: "br" });
-					break;
-
-				case "code": {
-					const prevFlags = currentFlags;
-					currentFlags |= FormattingFlag.monospace;
-					addText(curr.literal || "");
-					currentFlags = prevFlags;
-					break;
-				}
-
-				case "emph": {
-					const prevFlags = currentFlags;
-					currentFlags |= FormattingFlag.italic;
-					walkInline(curr.firstChild);
-					currentFlags = prevFlags;
-					break;
-				}
-
-				case "strong": {
-					const prevFlags = currentFlags;
-					currentFlags |= FormattingFlag.bold;
-					walkInline(curr.firstChild);
-					currentFlags = prevFlags;
-					break;
-				}
-
-				case "strikethrough": {
-					const prevFlags = currentFlags;
-					currentFlags |= FormattingFlag.strikethrough;
-					walkInline(curr.firstChild);
-					currentFlags = prevFlags;
-					break;
-				}
-
-				case "link": {
-					flushText();
-					results.push(createLinkNode(curr));
-					break;
-				}
-
-				case "image": {
-					flushText();
-					results.push(createMediaNode(curr));
-					break;
-				}
-
-				case "html_inline": {
-					addText(curr.literal || "");
-					break;
-				}
-
-				default:
-					if (curr.firstChild) {
-						walkInline(curr.firstChild);
-					}
-					break;
-			}
-			curr = curr.next;
-		}
-	}
-
-	walkInline(parent.firstChild);
-	flushText();
-
-	return results;
-}
-
-// -----------------------------------------------------------------------------
-// Media Node Conversion
-// -----------------------------------------------------------------------------
-
-function createMediaNode(node: CMNode): Media {
-	// Extracts alt text from inline child text nodes
-	let altText = "";
-	let child = node.firstChild;
-	while (child) {
-		if (child.literal) altText += child.literal;
-		child = child.next;
-	}
-	altText = altText.trim();
-
-	// Element type is determined by alt text ('gif', 'video', or 'img')
-	let elementType: "img" | "gif" | "video" = "img";
-	const altLower = altText.toLowerCase();
-	if (altLower === "gif") {
-		elementType = "gif";
-	} else if (altLower === "video") {
-		elementType = "video";
-	}
-
-	const dest = node.destination || "";
-
-	// Uses title if available; otherwise uses alt text if it isn't the type specifier
-	let caption: string | undefined = undefined;
-	if (node.title && node.title.trim()) {
-		caption = node.title.trim();
-	} else if (altText && !["img", "gif", "video"].includes(altLower)) {
-		caption = altText;
-	}
-
-	const mediaNode: any = { e: elementType };
-	mediaNode.id = decodeURIComponent(dest);
-
-	if (caption) {
-		mediaNode.c = caption;
-	}
-
-	return mediaNode as Media;
-}
-
-// -----------------------------------------------------------------------------
-// Link & Reddit Link Parsing
-// -----------------------------------------------------------------------------
-
-function createLinkNode(node: CMNode): Link | RedditLink {
-	const dest = node.destination || "";
-
-	const redditLink = createRedditLinkFromToken(dest);
-	if (redditLink) {
-		return redditLink;
-	}
-
-	const innerNodes = parseInlineContent(node);
-	let text = "";
-	let ranges: FormatRange[] = [];
-
-	for (const item of innerNodes) {
-		if (item.e === "text") {
-			const start = text.length;
-			text += item.t;
-			if (item.f) {
-				for (const [flags, s, l] of item.f) {
-					ranges.push([flags, start + s, l]);
-				}
-			}
-		}
-	}
-
-	const mergedRanges = mergeRanges(ranges);
-
-	const linkNode: Link = {
-		e: "link",
-		t: text,
-		u: dest.startsWith("javascript:") ? "javascript:alert('XSS prevented')" : dest,
-		...(mergedRanges.length > 0 ? { f: mergedRanges } : {}),
-		...(node.title ? { a: node.title } : {}),
-	};
-
-	return linkNode;
-}
-
-function createRedditLinkFromToken(token: string): RedditLink | null {
-	// Subreddit: /r/sub or r/sub
-	const subMatch = /^(\/)?r\/([a-zA-Z0-9_]+)$/i.exec(token);
-	if (subMatch) {
-		return { e: "r/", t: subMatch[2], l: Boolean(subMatch[1]) };
-	}
-
-	// User: /u/user or u/user
-	const userMatch = /^(\/)?u\/([a-zA-Z0-9_-]+)$/i.exec(token);
-	if (userMatch) {
-		return { e: "u/", t: userMatch[2], l: Boolean(userMatch[1]) };
-	}
-
-	// Mention: @user
-	const mentionMatch = /^@([a-zA-Z0-9_-]+)$/i.exec(token);
-	if (mentionMatch) {
-		return { e: "@", t: mentionMatch[1], l: false };
-	}
-
-	// Comment: c/id or /c/id
-	const commentMatch = /^(\/)?c\/([a-zA-Z0-9_]+)$/i.exec(token);
-	if (commentMatch) {
-		return { e: "c/", t: commentMatch[2] };
-	}
-
-	// Post: p/id or /p/id
-	const postMatch = /^(\/)?p\/([a-zA-Z0-9_]+)$/i.exec(token);
-	if (postMatch) {
-		return { e: "p/", t: postMatch[2] };
-	}
-
-	return null;
-}
-
-// -----------------------------------------------------------------------------
-// Text, Format Ranges, and Spoiler Processing
-// -----------------------------------------------------------------------------
-
-function processTextAndFormatting(text: string, ranges: FormatRange[]): TextNode[] {
-	// Check for inline spoiler tags >! ... !<
-	const spoilerRegex = />!([\s\S]*?)!</g;
-	if (spoilerRegex.test(text)) {
-		spoilerRegex.lastIndex = 0;
-		const nodes: TextNode[] = [];
-		let lastIdx = 0;
-		let match: RegExpExecArray | null;
-
-		while ((match = spoilerRegex.exec(text)) !== null) {
-			const matchStart = match.index;
-			const matchEnd = spoilerRegex.lastIndex;
-			const innerText = match[1];
-
-			if (matchStart > lastIdx) {
-				const subStr = text.slice(lastIdx, matchStart);
-				const subRanges = sliceRanges(ranges, lastIdx, subStr.length);
-				nodes.push(...parseRedditLinksFromText(subStr, subRanges));
-			}
-
-			const innerStart = matchStart + 2;
-			const innerRanges = sliceRanges(ranges, innerStart, innerText.length);
-			const innerNodes = parseRedditLinksFromText(innerText, innerRanges);
-
-			nodes.push({ e: "spoilertext", c: innerNodes });
-			lastIdx = matchEnd;
-		}
-
-		if (lastIdx < text.length) {
-			const subStr = text.slice(lastIdx);
-			const subRanges = sliceRanges(ranges, lastIdx, subStr.length);
-			nodes.push(...parseRedditLinksFromText(subStr, subRanges));
-		}
-
-		return nodes;
-	}
-
-	return parseRedditLinksFromText(text, ranges);
-}
-
-function parseRedditLinksFromText(text: string, ranges: FormatRange[]): PlainText[] {
-	const redditRegex = /(?:^|\s)(\/?[ru]\/[a-zA-Z0-9_-]+|@[a-zA-Z0-9_-]+|\/?[cp]\/[a-zA-Z0-9_]+)(?=\s|$|[.,!?:;])/g;
 	const nodes: PlainText[] = [];
-	let lastIdx = 0;
-	let match: RegExpExecArray | null;
+	const mentions = /(^|[^A-Za-z0-9_./])([ru])\/([A-Za-z0-9_-]+)/g;
+	let lastIndex = 0;
+	for (const match of text.matchAll(mentions)) {
+		const index = match.index;
+		const prefix = match[1] ?? "";
+		const kind = match[2];
+		const name = match[3];
+		if (!kind || !name) continue;
+		const mentionStart = index + prefix.length;
 
-	while ((match = redditRegex.exec(text)) !== null) {
-		const fullMatch = match[0];
-		const token = match[1];
-		const tokenStart = match.index + (fullMatch.length - token.length);
-		const tokenEnd = tokenStart + token.length;
-
-		if (tokenStart > lastIdx) {
-			const subStr = text.slice(lastIdx, tokenStart);
-			const subRanges = sliceRanges(ranges, lastIdx, subStr.length);
-			nodes.push(createTextNode(subStr, subRanges));
+		if (mentionStart > lastIndex) {
+			appendFormattedText(nodes, text.slice(lastIndex, mentionStart), flags);
 		}
-
-		const redditLink = createRedditLinkFromToken(token);
-		if (redditLink) {
-			nodes.push(redditLink);
+		if (kind === "r") {
+			nodes.push({ e: "r/", t: name, l: true });
 		} else {
-			const subRanges = sliceRanges(ranges, tokenStart, token.length);
-			nodes.push(createTextNode(token, subRanges));
+			nodes.push({ e: "u/", t: name, l: true });
 		}
-
-		lastIdx = tokenEnd;
+		lastIndex = mentionStart + 2 + name.length;
 	}
 
-	if (lastIdx < text.length) {
-		const subStr = text.slice(lastIdx);
-		const subRanges = sliceRanges(ranges, lastIdx, subStr.length);
-		nodes.push(createTextNode(subStr, subRanges));
-	}
-
+	appendFormattedText(nodes, text.slice(lastIndex), flags);
 	return nodes;
 }
 
-function createTextNode(t: string, ranges: FormatRange[]): Text {
-	const merged = mergeRanges(ranges);
-	return { e: "text", t, ...(merged.length > 0 ? { f: merged } : {}) };
+function appendFormattedText(nodes: PlainText[], text: string, flags: FormattingFlag[]): void {
+	if (!text) return;
+	nodes.push({
+		e: "text",
+		t: text,
+		...(flags.length
+			? { f: flags.map(flag => [flag, 0, text.length] as FormatRange) }
+			: {}),
+	});
 }
 
-function sliceRanges(ranges: FormatRange[], subStart: number, subLen: number): FormatRange[] {
-	const result: FormatRange[] = [];
-	const subEnd = subStart + subLen;
-	for (const [flags, start, len] of ranges) {
-		const rangeEnd = start + len;
-		const overlapStart = Math.max(start, subStart);
-		const overlapEnd = Math.min(rangeEnd, subEnd);
-		if (overlapStart < overlapEnd) {
-			result.push([flags, overlapStart - subStart, overlapEnd - overlapStart]);
+function inlineText(nodes: PlainText[]): string {
+	return nodes.map(node => {
+		switch (node.e) {
+			case "r/":
+			case "u/":
+				return `${node.e}${node.t}`;
+			case "@":
+				return `@${node.t}`;
+			case "br":
+				return "\n";
+			default:
+				return node.t;
 		}
-	}
-	return mergeRanges(result);
+	}).join("");
 }
 
-function mergeRanges(ranges: FormatRange[]): FormatRange[] {
-	if (ranges.length <= 1) return ranges;
-	const merged: FormatRange[] = [];
-	let current = [...ranges[0]] as FormatRange;
-
-	for (let i = 1; i < ranges.length; i++) {
-		const next = ranges[i];
-		if (current[0] === next[0] && current[1] + current[2] === next[1]) {
-			current[2] += next[2];
-		} else {
-			merged.push(current);
-			current = [...next] as FormatRange;
-		}
-	}
-	merged.push(current);
-	return merged;
-}
-
-// -----------------------------------------------------------------------------
-// Heading & Table Helpers
-// -----------------------------------------------------------------------------
-
-function parseHeadingContent(headingNode: CMNode): HeadingText[] {
-	const result: HeadingText[] = [];
-	let currentRaw = "";
-
-	function flushRaw() {
-		if (currentRaw) {
-			result.push({ e: "raw", t: currentRaw });
-			currentRaw = "";
-		}
-	}
-
-	let child = headingNode.firstChild;
-	while (child) {
-		if (child.type === "link") {
-			flushRaw();
-			result.push(createLinkNode(child));
-		} else if (child.type === "text" || child.type === "code") {
-			currentRaw += child.literal || "";
-		} else if (child.type === "softbreak" || child.type === "linebreak") {
-			currentRaw += " ";
-		} else {
-			currentRaw += getNodeLiteralText(child);
-		}
-		child = child.next;
-	}
-	flushRaw();
-
-	// Merge consecutive RawText nodes
-	const merged: HeadingText[] = [];
-	for (const item of result) {
-		if (item.e === "raw") {
-			if (merged.length > 0 && merged[merged.length - 1].e === "raw") {
-				(merged[merged.length - 1] as RawText).t += item.t;
-			} else {
-				merged.push(item);
+function inlineFormatting(nodes: PlainText[]): FormatRange[] {
+	let offset = 0;
+	const ranges: FormatRange[] = [];
+	for (const node of nodes) {
+		if (node.e === "text" || node.e === "link") {
+			for (const [flag, start, length] of node.f ?? []) {
+				ranges.push([flag, offset + start, length]);
 			}
-		} else {
-			merged.push(item);
+		}
+		offset += node.e === "br" ? 1 : node.e === "r/" || node.e === "u/"
+			? node.t.length + 2
+			: node.e === "p/" || node.e === "c/" ? node.t.length + 2
+			: node.e === "@" ? node.t.length + 1 : node.t.length;
+	}
+	return ranges;
+}
+
+function inlineNodes(children: MarkdownNode[], flags: FormattingFlag[] = []): ParagraphContentNode[] {
+	const result: ParagraphContentNode[] = [];
+
+	for (const node of children) {
+		switch (node.type) {
+			case "text":
+			case "html":
+				result.push(...textNodes(node.value ?? "", flags));
+				break;
+			case "break":
+				result.push({ e: "br" });
+				break;
+			case "inlineCode":
+				{
+					const code = node.value ?? "";
+					if (code) {
+						result.push({
+							e: "text",
+							t: code,
+							f: [...flags, FormattingFlag.monospace].map(flag => [flag, 0, code.length]),
+						});
+					}
+				}
+				break;
+			case "strong":
+			case "emphasis":
+			case "delete": {
+				const flag = node.type === "strong"
+					? FormattingFlag.bold
+					: node.type === "emphasis" ? FormattingFlag.italic : FormattingFlag.strikethrough;
+				const nested = inlineNodes(getChildren(node), [...flags, flag]);
+				result.push(...nested);
+				break;
+			}
+			case "link": {
+				const label = inlineNodes(getChildren(node), flags).filter(
+					(child): child is PlainText => child.e !== "img" && child.e !== "gif" && child.e !== "video",
+				);
+				result.push({
+					e: "link",
+					t: inlineText(label),
+					u: (node.url?.startsWith('javascript:') ? undefined : node.url) ?? '',
+					...(node.title ? { a: node.title } : {}),
+					...(inlineFormatting(label).length ? { f: inlineFormatting(label) } : {}),
+				});
+				break;
+			}
+			case "image": {
+				const alt = node.alt ?? "";
+				const caption = node.title ?? undefined;
+				let image: Image | AnimatedImage | Video;
+				if (alt === "video") {
+					image = { e: "video", id: node.url ?? "", ...(caption ? { c: caption } : {}) };
+				} else if (alt === "gif") {
+					image = { e: "gif", id: node.url ?? "", ...(caption ? { c: caption } : {}) };
+				} else {
+					image = {
+						e: "img",
+						...(alt === "img" ? { id: node.url ?? "" } : { mediaUrl: node.url ?? "" }),
+						...(caption ? { c: caption } : {}),
+					};
+				}
+				result.push(image);
+				break;
+			}
+			case "spoiler":
+				result.push({
+					e: "spoilertext",
+					c: inlineNodes(getChildren(node), flags).filter(
+						(child): child is PlainText =>
+							child.e !== "img" && child.e !== "gif" && child.e !== "video",
+					),
+				});
+				break;
+			default:
+				if (node.children) result.push(...inlineNodes(node.children, flags));
+				else if (node.value) result.push(...textNodes(node.value, flags));
 		}
 	}
 
-	return merged;
+	return result;
 }
 
-function getNodeLiteralText(node: CMNode): string {
-	let text = node.literal || "";
-	let child = node.firstChild;
-	while (child) {
-		text += getNodeLiteralText(child);
-		child = child.next;
-	}
-	return text;
+function toHeading(node: MarkdownNode): Heading {
+	const children: HeadingText[] = inlineNodes(getChildren(node))
+		.filter((child): child is PlainText => child.e !== "img" && child.e !== "gif" && child.e !== "video")
+		.map(child => child.e === "text" ? { e: "raw", t: child.t }
+			: child.e === "br" ? { e: "raw", t: "\n" } : child);
+	return {
+		e: "h",
+		l: Math.min(6, Math.max(1, node.depth ?? 1)) as Heading["l"],
+		...(children.length ? { c: children } : {}),
+	};
 }
 
-function parseTableNode(tableNode: CMNode): Table {
-	const headerRow: TableHeaderRow = [];
-	const bodyRows: TableRow[] = [];
+function toListItem(node: MarkdownNode, mediaMetadata: Record<string, unknown>): ListItem {
+	return {
+		e: "li",
+		c: getChildren(node).flatMap(child => toBlock(child, mediaMetadata)).filter(
+			(child): child is ListChild => ["blockquote", "code", "h", "hr", "img", "gif", "video", "list", "par", "table"].includes(child.e),
+		),
+	};
+}
 
-	let rowNode = tableNode.firstChild;
-	let isHeader = true;
+function isBlockQuoteNode(node: DocumentNode): node is BlockQuoteNode {
+	return ["blockquote", "code", "h", "hr", "img", "gif", "video", "list", "par", "table"].includes(node.e);
+}
 
-	while (rowNode) {
-		if (rowNode.type === "table_header" || (rowNode.type === "table_row" && isHeader)) {
-			let cellNode = rowNode.firstChild;
-			while (cellNode) {
-				const alignChar = mapAlign((cellNode as any).align);
-				const content = parseInlineContent(cellNode) as TableCellText[];
-				headerRow.push({ ...(alignChar ? { a: alignChar } : {}), ...(content.length > 0 ? { c: content } : {}) });
-				cellNode = cellNode.next;
+function tableCellContent(node: MarkdownNode): TableCellText[] {
+	return inlineNodes(getChildren(node)).flatMap(child =>
+		child.e === "br" ? [{ e: "text" as const, t: "\n" }] : [child],
+	).filter(
+		(child): child is TableCellText => ["text", "link", "r/", "p/", "c/", "u/", "@", "spoilertext", "img", "gif", "video"].includes(child.e),
+	);
+}
+
+function toTable(node: MarkdownNode): Table {
+	const rows = getChildren(node);
+	const header = getChildren(rows[0] ?? { type: "" }).map((cell, index) => ({
+		...(node.align?.[index] === "left" ? { a: "L" as const }
+			: node.align?.[index] === "right" ? { a: "R" as const }
+				: node.align?.[index] === "center" ? { a: "C" as const } : {}),
+		c: tableCellContent(cell),
+	}));
+	const body = rows.slice(1).map(row =>
+		getChildren(row).map(cell => ({ c: tableCellContent(cell) } satisfies TableCell)),
+	);
+	return { e: "table", h: header, c: body };
+}
+
+function isMediaNode(node: ParagraphContentNode): node is Media {
+	return node.e === "img" || node.e === "gif" || node.e === "video";
+}
+
+function toBlock(node: MarkdownNode, mediaMetadata: Record<string, unknown>): DocumentNode[] {
+	switch (node.type) {
+		case "paragraph": {
+			const children = getChildren(node);
+			if (children.length === 1) {
+				const previewMedia = mediaFromPreviewLink(children[0]!, mediaMetadata);
+				if (previewMedia) return [previewMedia];
 			}
-			isHeader = false;
-		} else if (rowNode.type === "table_row") {
-			const rowCells: TableRow = [];
-			let cellNode = rowNode.firstChild;
-			while (cellNode) {
-				const content = parseInlineContent(cellNode) as TableCellText[];
-				rowCells.push({ ...(content.length > 0 ? { c: content } : {}) });
-				cellNode = cellNode.next;
+			const content = inlineNodes(children);
+			const onlyChild = content[0];
+			if (content.length === 1 && onlyChild && isMediaNode(onlyChild)) {
+				return [onlyChild];
 			}
-			bodyRows.push(rowCells);
+			return [{ e: "par", c: content }];
 		}
-		rowNode = rowNode.next;
+		case "heading":
+			return [toHeading(node)];
+		case "thematicBreak":
+			return [{ e: "hr" } satisfies HorizontalRule];
+		case "blockquote": {
+			const children = getChildren(node);
+			const [paragraph] = children;
+			const paragraphChildren = paragraph?.type === "paragraph" ? getChildren(paragraph) : [];
+			if (
+				paragraph &&
+				children.length === 1 &&
+				paragraphChildren.length === 1 &&
+				paragraphChildren[0]?.type === "spoiler"
+			) {
+				return toBlock(paragraph, mediaMetadata);
+			}
+			return [{
+				e: "blockquote",
+				c: children.flatMap(child => toBlock(child, mediaMetadata)).filter(isBlockQuoteNode),
+			} satisfies BlockQuote];
+		}
+		case "code":
+			return [{
+				e: "code",
+				c: [{ e: "raw", t: node.value ?? "" }],
+				...(node.lang ? { l: node.lang } : {}),
+			} satisfies CodeBlock];
+		case "list":
+			return [{
+				e: "list",
+				o: node.ordered ?? false,
+				c: getChildren(node).map(child => toListItem(child, mediaMetadata)),
+			} satisfies List];
+		case "html":
+			return [{ e: "par", c: [{ e: "text", t: node.value ?? "" }] }];
+		case "table":
+			return [toTable(node)];
+		default:
+			return node.children ? node.children.flatMap(child => toBlock(child, mediaMetadata)) : [];
 	}
-
-	return { e: "table", h: headerRow, c: bodyRows };
 }
 
-function mapAlign(align?: string): ColumnAlignment | undefined {
-	if (!align) return undefined;
-	const lower = align.toLowerCase();
-	if (lower === "left" || lower === "l") return "L";
-	if (lower === "right" || lower === "r") return "R";
-	if (lower === "center" || lower === "c") return "C";
-	return undefined;
+export function markdownToRichText(
+	markdown: string,
+	mediaMetadata: Record<string, unknown> = {},
+): RichTextContent {
+
+	const tree = fromMarkdown(markdown, {
+		extensions: [
+			gfmAutolinkLiteral(),
+			spoilerSyntax(),
+			{ disable: { null: ["htmlFlow", "htmlText"] } },
+		],
+		mdastExtensions: [
+			gfmAutolinkLiteralFromMarkdown(),
+			spoilerFromMarkdown(),
+		],
+	}) as unknown as MarkdownNode;
+
+	return { document: getChildren(tree).flatMap(node => toBlock(node, mediaMetadata)) };
 }
+
+export default markdownToRichText;

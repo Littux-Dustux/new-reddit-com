@@ -3,7 +3,7 @@ import { getLogger } from "../logging/logger";
 import { multiErrorToast } from "../logging/toast";
 import { isLoggedIn } from "../state";
 import { clientConfig } from "../features/settings";
-import { errToStr } from "../utils";
+import { errToStr } from "../utils/misc";
 import { getCache, setCache } from "./caching";
 import { getRedditRequestHeaders, parseResponseAndStoreAuth } from "./helpers";
 import { RedditAPIError } from "./restErr";

@@ -1,12 +1,12 @@
 import { getREST } from "../../api/rest";
 import { RedditAPIError } from "../../api/restErr";
 import { getLogger } from "../../logging";
-import { errToStr } from "../../utils";
+import { errToStr } from "../../utils/misc";
 import { postAndCommentsListing } from "./mappers/listing";
 import { addPostToState } from "./mappers/posts";
 import { addR2SubredditToState } from "./mappers/subreddit";
 import { type SubredditState } from "./types/state";
-import { fetchSubredditPageExtra } from "./utils";
+import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
 
 const logger = getLogger('gateway:submitPage');
 

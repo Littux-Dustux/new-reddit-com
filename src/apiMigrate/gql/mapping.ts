@@ -9,6 +9,7 @@ import { fixGqlListing, fixGqlPost, fixSvcGqlPost, handlePostFeedAndOtherDiscuss
 import { addModSubToState } from "../../state/addModeratedSubs";
 import { isUserCurationActive } from "../gateway/listingPage";
 import type { ContentLanguagesQuery, SpokenLanguagesQuery } from "../../api/types/gql";
+import { showToast, ToastType } from "../../logging";
 
 export type OldOperation = (
 	| "CreatorStats"
@@ -756,8 +757,14 @@ export const gqlFedMap: GqlFedMapping = {
 		sha256Hash: "4fab95172d9a6b1c20701ecc61c255aabe26b74017f6cc05e3b296af028e1dbc",
 	},
 	HideAwardOnTarget: {
-		operationName: "HideAwardOnTarget",
-		sha256Hash: "a2325c649e978180f351e47ce83243c4ccfd9d3041e4979f60ce49f38ab1f711",
+		//operationName: "HideAwardOnTarget",
+		//sha256Hash: "a2325c649e978180f351e47ce83243c4ccfd9d3041e4979f60ce49f38ab1f711",
+		operationName: "ModActionRemoveContent",
+		sha256Hash: "dc125a9f9aac76d1ca7750b3cb2d4f6199cbae2a2acf55bd78c59ee26625641a",
+		mapVars: ({ awardId, targetId }) => ({
+			input: { id: `${awardId}|${targetId}`, isSpam: false }
+		}),
+		mapResp: ({ modRemove }) => ({ hideAwardOnTarget: modRemove }),
 	},
 	InterestTopics: {
 		operationName: "InterestTopics",

@@ -3,9 +3,9 @@ import { getLogger, showToast, ToastType } from "../logging";
 import { clientLoaded } from "../main";
 import { openImageModal, seeFullImageBtnClasses } from "../features/imageModal";
 import { clientConfig } from "../features/settings";
+import { REDDIT_DOMAINS } from "../constants";
 
 const logger = getLogger("state:spaNavigation");
-const redditDomains = new Set(['reddit.com', 'www.reddit.com', 'old.reddit.com', 'new.reddit.com', 'np.reddit.com', 'redd.it', window.location.host]);
 const scrollPosByPath = new Map<string, { pos: number, selector?: string }>();
 
 const allowedAnchorClasses = new Set([
@@ -66,7 +66,7 @@ export async function setupSpaNavigation() {
 
 		const url = new URL(anchor.href, location.origin);
 
-		if (redditDomains.has(url.host) && url.pathname !== location.pathname) {
+		if (REDDIT_DOMAINS.has(url.host) && url.pathname !== location.pathname) {
 			e.preventDefault();
 
 			let fullPath;

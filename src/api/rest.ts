@@ -4,7 +4,7 @@
 
 import { getCache, setCache } from "./caching";
 import { getLogger } from "../logging";
-import { convertHeadersStringToObject, errToStr, truncText } from "../utils";
+import { convertHeadersStringToObject, errToStr, truncText } from "../utils/misc";
 import { getRedditRequestHeaders, parseResponseAndStoreAuth } from "./helpers";
 import { isLoggedIn } from "../state";
 import { parseRedditError, RedditAPIError, tryParseJson } from "./restErr";

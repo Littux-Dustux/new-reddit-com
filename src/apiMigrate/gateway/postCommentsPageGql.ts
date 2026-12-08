@@ -4,11 +4,11 @@ import { RedditAPIError } from "../../api/restErr";
 import { getLogger } from "../../logging";
 import { getState } from "../../main";
 import { userPrefs } from "../../state/addIdentity";
-import { errToStr } from "../../utils";
+import { errToStr } from "../../utils/misc";
 import { addGqlCommentForestToState } from "./mappers/gql/comment";
 import { makePostCommentsStateGql } from "./mappers/gql/listing";
 import { postAndCommentsListing } from "./mappers/listing";
-import { fetchSubredditPageExtra } from "./utils";
+import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
 import type { PostCommentsQuery, CommentSort, PostCommentsQueryVariables, PostsByIdsQuery, PostsByIdsQuery_postsInfoByIds, PostsByIdsQueryVariables, CommentForestTreesFragmentFragment, GetCommentByIdWithChildrenQuery, GetCommentByIdWithChildrenQueryVariables } from "../../api/types/gql";
 import type { Post } from "./types/post";
 import type { CommentsPageState } from "./types/state";
@@ -56,6 +56,9 @@ async function fetchPost(id: string): Promise<PostsByIdsQuery_postsInfoByIds> {
 	return post;
 }
 
+
+let previousFocusedComment = '';
+
 export async function postCommentsResponseGql(postId: string, focusedCommentId: string | undefined, params: Record<string, string>) {
 	const postFromState = getState().posts.models[postId];
 	const isProfile = postFromState
@@ -84,6 +87,7 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 
 		let useCommentsChildrenQuery = false;
 		const isPreload = params.truncate === '25' || !subredditName;
+		
 		const gqlVars = {
 			sortType: (params.sort?.toUpperCase() as CommentSort) ?? undefined,
 			maxDepth: Math.min(clientConfig.ui.commentMaxDepth, 10),
@@ -99,13 +103,13 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 				includeAwards: false
 			}),
 		}
-
+		
 		if (postFromState?.discussionType === "CHAT") gqlVars.sortType = "LIVE";
 		if (focusedCommentId) {
 			const state = getState().features.comments.models;
 			const cm = state[focusedCommentId];
 			if (cm) {
-				if (state[cm.parentId]) gqlVars.numParents = 0;
+				if (state[cm.parentId] && previousFocusedComment !== focusedCommentId) gqlVars.numParents = 0;
 				useCommentsChildrenQuery = !(
 					cm.parentId == null || cm.parentId.startsWith('t3') || (
 						clientConfig.ui.commentMaxDepth > 4
@@ -115,6 +119,8 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 			} else {
 				useCommentsChildrenQuery = true;
 			}
+
+			previousFocusedComment = focusedCommentId;
 
 			if (params.context) {
 				gqlVars.numParents = Math.min(10, Number(params.context));

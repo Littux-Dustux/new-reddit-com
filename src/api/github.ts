@@ -1,6 +1,6 @@
 import { REPO_API_PATH, REPO_PATH, VERSION } from "../constants";
 import { clearToast, showToast, ToastType } from "../logging";
-import { compareVersions, errToStr } from "../utils";
+import { compareVersions, errToStr } from "../utils/misc";
 import { gqlFetch } from "./gql";
 import { restartServer, triggerClientUpdate } from "./localhost";
 import { getREST } from "./rest";

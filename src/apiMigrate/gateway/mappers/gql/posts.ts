@@ -17,6 +17,8 @@ import { convertGqlMediaAssets, convertGqlResolutions, convertSingleGqlMediaAsse
 import { getAuthorFlairFromGqlThing } from "./flair";
 import { mapModerationInfoCommon } from "./moderationInfo";
 import { processSubredditAboutInfoGql, processSubredditGql } from "./subreddit";
+import { REDDIT_DOMAINS } from "../../../../constants";
+import { convertRedditUrlToEmbed } from "../../utils";
 
 const logger = getLogger('mapPostGql');
 export type GqlPostNonDeleted = SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_AdPost | SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_ProfilePost | SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_SubredditPost;
@@ -162,6 +164,15 @@ const getMedia = (data: GqlPostNonDeleted, devvitData?: DevvitPostFragmentFragme
 		return baseMedia;
 	};
 
+	if (data.url) {
+		const url = new URL(data.url);
+		if (REDDIT_DOMAINS.has(url.hostname)) {
+			return {
+				...baseMedia,
+				...convertRedditUrlToEmbed(url)
+			}
+		}
+	}
 	if (baseMedia.richtextContent) return baseMedia;
 
 	return null;

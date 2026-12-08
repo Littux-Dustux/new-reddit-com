@@ -1,7 +1,7 @@
 import { getRedditRequestHeaders, parseResponseAndStoreAuth, redditSession } from "../api/helpers";
 import type { InterceptorHandler } from "./interceptXhr";
 import { getLogger } from "../logging/logger";
-import { convertHeadersStringToObject } from "../utils";
+import { convertHeadersStringToObject } from "../utils/misc";
 
 const logger = getLogger("oauthPipe");
 

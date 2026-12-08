@@ -2,10 +2,11 @@ import { getUserSubredditPref } from "../../api/localhost";
 import { getREST } from "../../api/rest";
 import { RedditAPIError } from "../../api/restErr";
 import { getLogger } from "../../logging";
-import { errToStr } from "../../utils";
+import { errToStr } from "../../utils/misc";
 import { postAndCommentsListing } from "./mappers/listing";
 import { subredditNameToId } from "./mappers/subreddit";
-import { expectStatusCodes, fetchSubredditPageExtra } from "./utils";
+import { expectStatusCodes } from "./fetchSubredditDetails";
+import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
 
 const logger = getLogger("subredditPostsPage");
 const adhocMultiNames = new Set(["all", "popular", "mod", "friends"])

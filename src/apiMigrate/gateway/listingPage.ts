@@ -2,7 +2,7 @@ import { getREST } from "../../api/rest";
 import { RedditAPIError } from "../../api/restErr";
 import { getLogger, showToast, ToastType } from "../../logging";
 import type { PostPage } from "../../features/filterReddit/types";
-import { errToStr } from "../../utils";
+import { errToStr } from "../../utils/misc";
 import { conversationsListing, postAndCommentsListing } from "./mappers/listing";
 
 const logger = getLogger('genericListing');

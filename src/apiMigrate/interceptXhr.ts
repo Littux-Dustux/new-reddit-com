@@ -1,6 +1,6 @@
 import { RedditAPIError } from "../api/restErr";
 import { getLogger } from "../logging";
-import { errToStr } from "../utils";
+import { errToStr } from "../utils/misc";
 
 export type InterceptorHandler = (
 	requestDetails: { url: string, domain: string, method: string, headers: Record<string, any> }, data: any

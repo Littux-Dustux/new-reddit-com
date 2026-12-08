@@ -1,10 +1,10 @@
 import { addPostToState } from "./posts";
 import { addR2SubredditToState } from "./subreddit";
 import { addCommentToState, addCommentTreeToState, type CommentPosition } from "./comments";
-import { fixR2CommentsMedia } from "../utils";
+import { fixR2CommentsMedia } from "../fetchAndEnhanceR2Comments";
 import type { SubredditListingStateBase, PostListingPageState, CommentListingPageState, CommentsPageState, ConversationsPageState } from "../types/state";
 import type { GetDevvitPostDataQuery } from "../../../api/types/gql";
-import { truncText } from "../../../utils";
+import { truncText } from "../../../utils/misc";
 import type { PostPage } from "../../../features/filterReddit/types";
 import { flushAndLogFilterHits } from "../../../features/filterReddit/filterLog";
 

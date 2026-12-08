@@ -61,7 +61,7 @@ interface MediaVideo extends MediaBase {
 	}
 }
 
-interface MediaEmbed extends MediaBase {
+export interface MediaEmbed extends MediaBase {
 	type: "embed",
 	width: number,
 	height: number,
