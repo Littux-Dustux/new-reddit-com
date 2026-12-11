@@ -11,6 +11,7 @@ import type { Subreddit } from "../types/subreddit";
 import type { SubredditFilterVars } from "../../../features/filterReddit/checkSubreddit";
 import { checkR2PostFiltered } from "../../../features/filterReddit/checkPost";
 import type { PostPage } from "../../../features/filterReddit/types";
+import markdownToRichText from "./richtext";
 
 
 const getFlair = (data: any): PostFlair[] => {
@@ -41,7 +42,7 @@ const getFlair = (data: any): PostFlair[] => {
 	return flair;
 };
 
-const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment): Media | null => {
+const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment, postFromState?: Post): Media | null => {
 	const isPreviewEnabled = data.preview?.enabled;
 	const isObscured = data.over_18 || data.spoiler;
 	let obfuscatedUrl = null;
@@ -54,12 +55,14 @@ const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment): Media | n
 	};
 
 	const baseMedia = {
-		content: data.selftext_html,
+		type: "rtjson",
 		markdownContent: data.selftext,
 		obfuscated: obfuscatedUrl,
 		rteMode: data.rte_mode,
 		isRichtextPreview: data.is_richtext_preview,
-		richtextContent: data.rtjson,
+		richtextContent: data.rtjson ?? (data.selftext
+			? markdownToRichText(data.selftext, data.media_metadata)
+			: { document: [] }),
 		mediaMetadata: data.media_metadata,
 	} as MediaText | MediaRichtext;
 
@@ -76,20 +79,22 @@ const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment): Media | n
 	};
 
 	if (data.is_gallery) {
-		const galleryData = data.gallery_data || { items: [] };
+		const galleryData = data.gallery_data;
 
 		return {
 			...baseMedia,
 			type: "gallery",
 			gallery: {
-				items: (galleryData.items || []).map((it: any) => ({
-					caption: it.caption,
-					id: it.id,
-					mediaId: it.media_id,
-					adEvents: it.ad_events ?? [],
-					outboundUrl: it.outbound_url,
-					isDeleted: it.is_deleted,
-				})),
+				items: galleryData
+					? (galleryData.items || []).map((it: any) => ({
+						caption: it.caption,
+						id: it.id,
+						mediaId: it.media_id,
+						adEvents: it.ad_events ?? [],
+						outboundUrl: it.outbound_url,
+						isDeleted: it.is_deleted,
+					}))
+					: (postFromState?.media?.type === 'gallery' ? postFromState.media.gallery.items : []),
 			},
 			mediaMetadata: clientConfig.enhancements.mp4Gifs
 				? antiGifFuckGifs(data.media_metadata)
@@ -154,15 +159,8 @@ const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment): Media | n
 		};
 	};
 
-	if (data.is_self || data.selftext || data.selftext_html || data.rtjson?.document.length) {
-		if (data.is_self) {
-			baseMedia.type = data.rtjson ? "rtjson" : "text";
-		} else if (typeof data.selftext_html === "string") {
-			baseMedia.type = "text";
-		}
-		return baseMedia;
-	};
-	
+	if (baseMedia.richtextContent?.document.length) return baseMedia;
+
 	return null;
 };
 
@@ -262,7 +260,7 @@ export const processPost = (data: any, subVars: SubredditFilterVars, currPage: P
 		isStickied: data.stickied,
 		isSurveyAd: Boolean(data.is_survey_ad),
 		liveCommentsWebsocket: data.name,  // data.liveCommentsWebsocket || data.websocket_url,
-		media: getMedia(data, devvitData),
+		media: getMedia(data, devvitData, postFromState),
 		/* mediaStatus: {
 			transcodingStatus: data.media?.reddit_video?.transcoding_status?.toUpperCase()
 		}, */

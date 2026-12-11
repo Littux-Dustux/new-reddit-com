@@ -9,7 +9,6 @@ import { fixGqlListing, fixGqlPost, fixSvcGqlPost, handlePostFeedAndOtherDiscuss
 import { addModSubToState } from "../../state/addModeratedSubs";
 import { isUserCurationActive } from "../gateway/listingPage";
 import type { ContentLanguagesQuery, SpokenLanguagesQuery } from "../../api/types/gql";
-import { showToast, ToastType } from "../../logging";
 
 export type OldOperation = (
 	| "CreatorStats"

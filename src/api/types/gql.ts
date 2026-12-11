@@ -129,6 +129,20 @@ export type AdsSignalsInput = {
   totalPostsSeenCount: Scalars['Int']['input'];
 };
 
+export type AgeCollectionStatus =
+  | 'NON_GATED'
+  | 'UNAVAILABLE'
+  | 'UNAVAILABLE_UNVERIFIED'
+  | 'UNDERAGE'
+  | 'UNDER_VERIFIED'
+  | 'UNVERIFIED'
+  | 'VERIFIED';
+
+export type AgeGateType =
+  | 'CONTENT'
+  | 'NONE'
+  | 'PLATFORM';
+
 export type AutomationActionInput = {
   blockAction?: InputMaybe<AutomationBlockActionInput>;
   informAction?: InputMaybe<AutomationReportActionInput>;
@@ -4064,3 +4078,41 @@ export type UserProfileQueryVariables = Exact<{
 export type UserProfileQuery = UserProfileQuery_Query;
 
 export type SocialLinkFragmentFragment = { __typename?: 'SocialLink', id: string, type: SocialLinkType, title: string, handle: string | null, outboundUrl: string };
+
+export type AgeGatingQuery_ageInfo_AgeInfo = { __typename?: 'AgeInfo', ageGateType: AgeGateType };
+
+export type AgeGatingQuery_Query = { isInAgeGatedRegion?: boolean, ageCollectionStatus?: AgeCollectionStatus, ageInfo?: AgeGatingQuery_ageInfo_AgeInfo };
+
+
+export type AgeGatingQueryVariables = Exact<{
+  fetchDetailedAgeInfo: Scalars['Boolean']['input'];
+}>;
+
+
+export type AgeGatingQuery = AgeGatingQuery_Query;
+
+export type GetUnavailableSubredditReasonQuery_subredditInfoByName_PrivateSubreddit = { __typename: 'PrivateSubreddit', id: string, forbiddenReason: SubredditForbiddenReason };
+
+export type GetUnavailableSubredditReasonQuery_subredditInfoByName_Subreddit = { __typename: 'Subreddit' };
+
+export type GetUnavailableSubredditReasonQuery_subredditInfoByName_UnavailableSubreddit = { __typename: 'UnavailableSubreddit', id: string, forbiddenReason: SubredditForbiddenReason };
+
+export type GetUnavailableSubredditReasonQuery_subredditInfoByName =
+  | GetUnavailableSubredditReasonQuery_subredditInfoByName_PrivateSubreddit
+  | GetUnavailableSubredditReasonQuery_subredditInfoByName_Subreddit
+  | GetUnavailableSubredditReasonQuery_subredditInfoByName_UnavailableSubreddit
+;
+
+export type GetUnavailableSubredditReasonQuery_Query = { subredditInfoByName: GetUnavailableSubredditReasonQuery_subredditInfoByName | null };
+
+
+export type GetUnavailableSubredditReasonQueryVariables = Exact<{
+  subredditName: Scalars['String']['input'];
+}>;
+
+
+export type GetUnavailableSubredditReasonQuery = GetUnavailableSubredditReasonQuery_Query;
+
+export type PostDetailUnavailableSubredditFragmentFragment = { __typename?: 'UnavailableSubreddit', id: string, forbiddenReason: SubredditForbiddenReason };
+
+export type PostDetailPrivateSubredditFragmentFragment = { __typename?: 'PrivateSubreddit', id: string, forbiddenReason: SubredditForbiddenReason };

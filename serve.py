@@ -43,6 +43,8 @@ class SPAServer(http.server.SimpleHTTPRequestHandler):
         if os.path.isfile(local_file_path):
             # Serves requested file (works for /dist/*, /main.js, favicon.ico, etc.)
             super().do_GET()
+        elif clean_path.startswith('/bundles'):
+            self.send_json(*json_response(404, error=f"Not Found"))
         else:
             # SPA Fallback: Serve index.html for non-file/SPA routes
             self.path = '/index.html'

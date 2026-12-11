@@ -368,7 +368,8 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 	}
 
 	const appState = getState();
-	const sub = post.__typename === "SubredditPost" ? post.subreddit : post.profile;
+	const sub = (post as SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_SubredditPost).subreddit
+		?? (post as SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_ProfilePost).profile;
 	subId ??= (sub as any).id as string;
 	state.authorFlair[subId] ??= { '[deleted]': null };
 	if (post.authorInfo?.name)
@@ -382,10 +383,10 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 				state.userFlair[subId] ??= processSubredditUserFlairGql(sub);
 			state.subredditAboutInfo[subId] ??= processSubredditAboutInfoGql(sub);
 
-			if (post.__typename === "SubredditPost") {
-				state.subreddits[subId] ??= processSubredditGql(post.subreddit);
+			if (post.__typename.endsWith("SubredditPost")) {
+				state.subreddits[subId] ??= processSubredditGql(sub);
 			} else {
-				state.profiles[subId] ??= processSubredditGql(post.profile);
+				state.profiles[subId] ??= processSubredditGql(sub);
 			}
 
 		} else if (!state.subreddits[subId]) {
@@ -393,7 +394,7 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 			if (!appState.subreddits.models[subId])
 				// @ts-ignore
 				state.subreddits[subId] ??= {
-					displayText: 'r/',
+					displayText: 'r/unknown',
 					id: subId,
 					name: '',
 					icon: {
@@ -404,7 +405,7 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 					isQuarantined: false,
 					subscribers: NaN,
 					type: 'public',
-					url: '/r//'
+					url: '/r/unknown/'
 				};
 			if (!appState.postFlair[subId])
 				state.postFlair[subId] ??= {

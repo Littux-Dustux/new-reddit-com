@@ -4,11 +4,9 @@ import { hydrateState, state as initialState, isLoggedIn } from "./state";
 import { patchWebSocket } from "./apiMigrate/liveChat";
 import { setupSpaNavigation } from "./state/spaNavigation";
 import { checkForUpdates } from "./api/github";
+import { loadClientVars } from "./state/clientVars";
 
 const logger = getLogger('init');
-
-logger.dbg("Initializing client...");
-window.clientLoaded = false;
 
 
 export const userscriptLoaded = ((): Promise<void> => {
@@ -23,8 +21,6 @@ export const userscriptLoaded = ((): Promise<void> => {
 
 let markClientLoaded: (value: unknown) => void;
 export const clientLoaded = new Promise(r => markClientLoaded = r);
-
-export type State = typeof initialState;
 
 
 const addScript = (url: string): Promise<HTMLScriptElement> => {
@@ -47,6 +43,15 @@ const addScript = (url: string): Promise<HTMLScriptElement> => {
 
 
 async function main() {
+	logger.dbg("Waiting for userscript...");
+	window.clientLoaded = false;
+
+	const pythonServerActive = await fetch('/api/404').then(r => r.status === 404).catch(() => false);
+	if (!pythonServerActive) {
+		logger.crt("Python server is not active. Please start the server before running the client.");
+		return;
+	}
+
 	await userscriptLoaded;
 	logger.dbg("Userscript loaded, loading client...");
 	if (!window.__MODREDDITCOM_REVIVED__.event.detail.accessToken) {
@@ -72,7 +77,7 @@ async function main() {
 
 	const timer = setInterval(() => {
 		const store = container._reactRootContainer?._internalRoot?.current?.alternate?.memoizedState?.element?.props?.children?.props?.store;
-
+		
 		if (store) {
 			window.store = store;
 			logger.dbg("Redux store captured successfully!");
@@ -80,7 +85,8 @@ async function main() {
 			window.clientLoaded = true;
 			markClientLoaded(true);
 			document.getElementById("logger-container")?.remove();
-
+			
+			loadClientVars();
 			checkForUpdates();
 
 			// Hack to load the required chunks
@@ -112,6 +118,9 @@ async function main() {
 };
 
 main();
+
+
+export type State = typeof initialState;
 
 export const getState = (): State => {
 	return window.store?.getState?.() ?? initialState

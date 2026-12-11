@@ -6,7 +6,7 @@ import { RedditAPIError } from "./restErr";
 
 const logger = getLogger("api:gql-shreddit");
 
-export default async function svcGqlFetch(operation: string, variables: any, options: { parseJSON?: boolean } = {}) {
+export default async function svcGqlFetch(operation: string, variables: any, options: { parseJSON?: boolean } = {}, _previouslyInvalidCSRF?: boolean) {
 	options.parseJSON ??= true;
 
 	logger.log(`${operation}: ${(JSON.stringify(variables)).slice(0, 160)}`);
@@ -40,8 +40,12 @@ export default async function svcGqlFetch(operation: string, variables: any, opt
 		} else {
 			return data.data;
 		}
+
 	} else if (resp.status === 400) {
-		throw new RedditAPIError(resp.status, `Error fetching shreddit gql operation ${operation}: invalid CSRF token (status: ${resp.status})`, "INVALID_CSRF_TOKEN", resp.responseText);
+		if (_previouslyInvalidCSRF) throw new RedditAPIError(resp.status, `Error fetching shreddit gql operation ${operation}: invalid CSRF token (status: ${resp.status})`, "INVALID_CSRF_TOKEN", resp.responseText);
+		window.csrfToken = await window.getRedditCookie('csrf_token');
+		return await svcGqlFetch(operation, variables, options, true);
+
 	} else if (resp.status === 500) {
 		throw new Error(
 			"Upstream server returned error status code and proxy returned 500. Most likely the variables are invalid. Response text: "+resp.responseText

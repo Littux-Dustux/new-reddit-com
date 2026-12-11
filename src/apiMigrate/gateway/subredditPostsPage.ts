@@ -1,15 +1,20 @@
 import { getUserSubredditPref } from "../../api/localhost";
 import { getREST } from "../../api/rest";
 import { RedditAPIError } from "../../api/restErr";
-import { getLogger } from "../../logging";
+import { getLogger, showToast, ToastType } from "../../logging";
 import { errToStr } from "../../utils/misc";
 import { postAndCommentsListing } from "./mappers/listing";
 import { subredditNameToId } from "./mappers/subreddit";
 import { expectStatusCodes } from "./fetchSubredditDetails";
 import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
+import { fetchArcticShiftListing } from "./listingPage";
+import clientVars from "../../state/clientVars";
+import { gqlFetch } from "../../api/gql";
+import type { GetUnavailableSubredditReasonQuery, GetUnavailableSubredditReasonQueryVariables } from "../../api/types/gql";
 
 const logger = getLogger("subredditPostsPage");
-const adhocMultiNames = new Set(["all", "popular", "mod", "friends"])
+const adhocMultiNames = new Set(["all", "popular", "mod", "friends"]);
+export const gatedSubreddits = new Set<string>();
 
 export async function subredditPostsPage(subredditOrSubreddits: string, params: Record<string, string>) {
 	const isCombinedSr = subredditOrSubreddits.includes("+");
@@ -47,20 +52,58 @@ export async function subredditPostsPage(subredditOrSubreddits: string, params: 
 	delete params.include;
 
 	try {
-		const [listing, subredditPageExtra] = await Promise.all([
-			getREST(`/r/${subredditOrSubreddits}/${sort}.json?${new URLSearchParams(params)}`,
-				{ expectStatusCodes, cookieAuth: true }
-			).catch(e => {
-				if (!shouldFetchSubreddit) throw e;
-			}),
-			shouldFetchSubreddit
-				? fetchSubredditPageExtra(subredditOrSubreddits, includeStructuredStyles)
-				: undefined,
-		]);
+		const isSubredditAgeGated = clientVars.isAgeGated && gatedSubreddits.has(subredditOrSubreddits.toLowerCase());
+		const srUnvailableData = shouldFetchSubreddit && clientVars.isAgeGated
+			? await gqlFetch<GetUnavailableSubredditReasonQuery, GetUnavailableSubredditReasonQueryVariables>(
+				'GetUnavailableSubredditReason', 'bc0e5610e309f694443e5822a22e7c0e52180351b488d02bed0a44cf5c6a888f',
+				{ subredditName: subredditOrSubreddits }
+			) : null;
 
-		if (subredditPageExtra) {
+		let listing: any = sort !== '' && isSubredditAgeGated
+			? null
+			: getREST(`/r/${subredditOrSubreddits}/${sort}.json?${new URLSearchParams(params)}`, {
+				expectStatusCodes,
+				cookieAuth: sort !== '',
+				anonymous: isSubredditAgeGated
+			}).catch(e => { if (!shouldFetchSubreddit) throw e; });
+
+		let subredditPageExtra = shouldFetchSubreddit
+			? await fetchSubredditPageExtra(subredditOrSubreddits, includeStructuredStyles)
+			: { subredditInfo: null, structuredStyles: null, preferences: prefs };
+
+		if (subredditPageExtra.subredditInfo) {
 			subredditPageExtra.preferences = prefs;
+			const sr = srUnvailableData?.subredditInfoByName;
+
+			if (clientVars.isAgeGated && sr?.__typename === "UnavailableSubreddit" && sr.forbiddenReason.endsWith('AGE')) {
+				gatedSubreddits.add(subredditPageExtra.subredditInfo.display_name.toLowerCase());
+				listing = sort === ''
+					? getREST(`/r/${subredditOrSubreddits}/.json?${new URLSearchParams(params)}`, {
+						expectStatusCodes,
+						anonymous: true,
+					}).catch(e => { if (!shouldFetchSubreddit) throw e; })
+					: null;
+			}
 		}
+
+		if (!listing) {
+			listing = await fetchArcticShiftListing(subredditOrSubreddits, true, params.after, sort === 'top', true)
+				.then(data => {
+					if (data.error) {
+						throw new RedditAPIError(data.error, data.message);
+					}
+					return { data };
+				});
+			(subredditPageExtra.preferences ??= {}).sort = sort === 'top' ? 'top_all' : 'new';
+			if (sort !== '' && sort !== 'new' && sort !== 'top')
+				showToast({
+					id: 'ASUnsupportedSort',
+					kind: ToastType.SuccessAward,
+					text: `Unspported sort '${sort}' Arctic-shift only supports sorting by date.`
+				})
+		} else {
+			listing = await listing;
+		} 
 
 		return {
 			jsonResponse: JSON.stringify(await postAndCommentsListing(

@@ -13,7 +13,7 @@ declare interface Window {
 	gmFetch: (req: Tampermonkey.Request) => Promise<Tampermonkey.Response<any>>;
 	getToken: () => Promise<string>;
 	getAnonymousToken: () => Promise<string>;
-	getRedditCookie: () => Promise<string>;
+	getRedditCookie: (name: string) => Promise<string>;
 	store: {
 		dispatch: (options: { type: string, payload?: any }) => void;
 		getState: () => any;

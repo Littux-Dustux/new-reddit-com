@@ -1,8 +1,11 @@
 import { gqlFetch } from "../../../api/gql";
+import { getREST } from "../../../api/rest";
 import { checkGqlPostFiltered } from "../../../features/filterReddit/checkPost";
 import type { SubredditFilterVars } from "../../../features/filterReddit/checkSubreddit";
 import { flushAndLogFilterHits } from "../../../features/filterReddit/filterLog";
 import type { PostPage } from "../../../features/filterReddit/types";
+import { getState } from "../../../main";
+import { postAndCommentsListing } from "../../gateway/mappers/listing";
 import { fixAwardings } from "./award";
 import { fixFlair } from "./flair";
 import { convertShredditMediaRes } from "./media";
@@ -41,6 +44,9 @@ export function fixGqlPost(node: any, currPage: PostPage = null, flattenRecs: bo
 
 
 export function fixSvcGqlPost(node: any, currPage: PostPage) {
+	if (node.recommendationContext?.isContextHidden)
+		node.recommendationContext.isContextHidden = false;
+
 	if (node.postInfo) node = node.postInfo;
 	if (!validPostTypenames.has(node.__typename)) return node;
 	if (node.crosspostRoot?.postInfo) fixSvcGqlPost(node.crosspostRoot.postInfo, currPage);
@@ -90,53 +96,30 @@ export function fixGqlListing(connection: any, currPage: PostPage, fn = fixGqlPo
 }
 
 
-export async function handlePostFeedAndOtherDiscussions({ postId, includeOtherDiscussions, includePostFeed, ...rest }: any) {
-	const outputData: Record<string, any> = {};
-	const promises = [];
-
+export async function handlePostFeedAndOtherDiscussions({ postId, includeOtherDiscussions }: any) {
 	if (includeOtherDiscussions) {
-		promises.push(gqlFetch(
-			"GetDuplicatePosts",
-			"fd557fdc121760c37dc2957d4cc103dd0eefa95926952c0adf6aad8afea1e54a",
-			{
-				id: postId,
-				includeSubredditInPosts: true,
-				...rest
-			}
-		).then(({ postInfoById }) => {
-			if (!postInfoById) return;
-			postInfoById.otherDiscussionsCount = postInfoById.otherDiscussions.edges.length;
-			Object.assign(postInfoById.otherDiscussions, {
-				"dist": postInfoById.otherDiscussions.edges.length,
-				"pageInfo": { "hasNextPage": false, "hasPreviousPage": false, "startCursor": "dDNfdGVzdA==", "endCursor": "dDNfdGVzdA==" },
-			});
-			outputData.post = postInfoById;
-		}));
+		loadOtherDiscussionsForPost(postId);
+		return '{"data":{"postInfoById":null}}';
 	}
 
-	/* if (includePostFeed) {
-		promises.push(gqlFetch(
-			"SubredditFeedElements",
-			"6aeebc8d028901c2346fa8a0f4448a82db11ea29d649f69836a66fc48cc85fc6",
-			{
-				pageSize: 3,
-				optedIn: true,
-				includeSubredditInPosts: true,
-				...rest
-			}
-		).then(({ postFeed: subreddit }) => {
-			if (!subreddit) return;
-			subreddit.posts = subreddit.elements;
-			delete subreddit.elements;
-			outputData.subreddit = subreddit;
-		}))
-	} */
+	return '{"data":{}}';
+}
 
-	await Promise.all(promises);
-	//console.log(outputData);
-	return JSON.stringify({
-		data: outputData
-	});
+async function loadOtherDiscussionsForPost(postId: string) {
+	const response = await getREST(`/duplicates/${postId.slice(3)}.json?raw_json=1&rtj=only&allow_over18=1&sort=new`, { cookieAuth: true });
+	const data = response[0].data;
+	const listingState = await postAndCommentsListing(data.children, data.after);
+
+	window.store.dispatch({
+		type: 'OTHER_DISCUSSIONS_POSTS_LOADED',
+		payload: {
+			key: `${postId}--[onotherdiscussions]`,
+			meta: getState().meta,
+			postId,
+			count: listingState.dist,
+			...listingState,
+		}
+	})
 }
 
 (window as any).fixSvcGqlPost = fixSvcGqlPost;

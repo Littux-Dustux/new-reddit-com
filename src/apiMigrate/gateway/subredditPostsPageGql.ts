@@ -6,16 +6,20 @@ import { getLogger } from "../../logging";
 import { getState } from "../../main";
 import { errToStr } from "../../utils/misc";
 import { postsListingGql } from "./mappers/gql/listing";
-import { subredditPostsPage } from "./subredditPostsPage";
+import { gatedSubreddits, subredditPostsPage } from "./subredditPostsPage";
 import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
+import clientVars from "../../state/clientVars";
 
 const logger = getLogger("subredditPostsPageGql");
 const adhocMultiNames = new Set(["all", "popular", "mod", "friends"])
 
 export async function subredditPostsPageGql(subredditOrSubreddits: string, params: Record<string, string>) {
-	if (adhocMultiNames.has(subredditOrSubreddits) || subredditOrSubreddits.includes('-'))
+	if (
+		adhocMultiNames.has(subredditOrSubreddits) || subredditOrSubreddits.includes('-')
+		|| (clientVars.isAgeGated && gatedSubreddits.has(subredditOrSubreddits.toLowerCase()))
+	)
 		return subredditPostsPage(subredditOrSubreddits, params);
-	
+
 	const isCombinedSr = subredditOrSubreddits.includes("+");
 	const shouldFetchSubreddit = !params.after && !isCombinedSr;
 	const includeStructuredStyles = params.include?.includes("structuredStyles") ?? false;
@@ -94,6 +98,8 @@ export async function subredditPostsPageGql(subredditOrSubreddits: string, param
 		}
 
 	} catch(e) {
+		if (clientVars.isAgeGated) return await subredditPostsPage(subredditOrSubreddits, params);
+
 		if (e instanceof RedditAPIError) {
 			return {
 				jsonResponse: e.rawPayload,

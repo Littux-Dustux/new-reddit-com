@@ -1,6 +1,7 @@
 export const VERSION = 'v0.10.0';
 export const REPO_PATH = 'https://github.com/Littux-Dustux/new-reddit-com';
 export const REPO_API_PATH = 'https://api.github.com/repos/Littux-Dustux/new-reddit-com';
+export const AGE_VERIFY_URL = 'https://www.reddit.com/age/provide';
 
 export const GQL_URL = 'https://cf.gql-fed.reddit.com';
 export const REST_URL = 'https://oauth.reddit.com';
@@ -13,4 +14,5 @@ export const COMMENT_REGEX = /\/(?:r|user)\/\w+\/comments\/\w+\/([^/]*?)\/\w+\/?
 export const POST_REGEX = /\/(?:r|user)\/\w+\/comments\/\w+\/([^/]*?)\/?$/;
 export const SUBREDDIT_REGEX = /^\/r\/\w+\/?$/;
 
+export const SPEZ_LASER_EYES_ICON = 'https://i.redd.it/2b0n9lmpcvvh1.png';
 export const MAX_COMMENTS_DEPTH = 16;

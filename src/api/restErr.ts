@@ -1,3 +1,4 @@
+import { SPEZ_LASER_EYES_ICON } from "../constants";
 import { showToast, ToastType } from "../logging";
 import { gqlFetch } from "./gql";
 import type { RequestOptions } from "./rest";
@@ -60,7 +61,7 @@ export function parseRedditError(response: Tampermonkey.Response<any>, requestOp
 			showToast({
 				kind: ToastType.Modal,
 				text: "You've been blocked by Reddit!",
-				customIconAsset: "https://i.redd.it/2b0n9lmpcvvh1.png",
+				customIconAsset: SPEZ_LASER_EYES_ICON,
 				buttonText: "Report issue",
 				buttonAction: async () => {
 					const errText = `URL (status ${response.status}):\n\n\t${response.finalUrl}\n\nRequest options:\n\n\t${reqOptsStr}`;

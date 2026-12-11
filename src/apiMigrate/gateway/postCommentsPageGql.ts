@@ -14,14 +14,20 @@ import type { Post } from "./types/post";
 import type { CommentsPageState } from "./types/state";
 import { clientConfig } from "../../features/settings";
 import { MAX_COMMENTS_DEPTH } from "../../constants";
+import { moreCommentsResponse, postCommentsResponse } from "./postCommentsPage";
+import clientVars from "../../state/clientVars";
+import { gatedSubreddits } from "./subredditPostsPage";
 
 const logger = getLogger('postCommentsGql');
 const fetchedPostIds = new Set<string>();
+const ageRestrictedPosts = new Set<string>();
+
 
 if (clientConfig.ui.commentMaxDepth > MAX_COMMENTS_DEPTH) 
 	clientConfig.ui.commentMaxDepth = MAX_COMMENTS_DEPTH;
 else if (clientConfig.ui.commentMaxDepth < 0)
 	clientConfig.ui.commentMaxDepth = 10;
+
 
 async function fetchPost(id: string): Promise<PostsByIdsQuery_postsInfoByIds> {
 	const data = await gqlFetch<PostsByIdsQuery, PostsByIdsQueryVariables>(
@@ -44,13 +50,13 @@ async function fetchPost(id: string): Promise<PostsByIdsQuery_postsInfoByIds> {
 	);
 	const post = data.postsInfoByIds[0] as PostsByIdsQuery_postsInfoByIds | null;
 	if (!post) {
+		if (clientVars.isAgeGated)
+			throw new RedditAPIError(451, 'Post likely age restricted or not found');
 		throw new RedditAPIError(404, 'Not Found');
 	}
 	if (post.__typename === "UnavailablePost") {
-		logger.err(`${post.unavailableReason}: ${post.unavailableTitle}`);
-		logger.err(post.unavailableMessage?.message as string);
-
-		throw new RedditAPIError(451, post.unavailableTitle as string);
+		logger.err(`${post.unavailableReason}: ${post.unavailableMessage?.message}`);
+		throw new RedditAPIError(451, post.unavailableTitle as string, post.unavailableReason);
 	};
 	fetchedPostIds.add(id);
 	return post;
@@ -65,7 +71,12 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 		? postFromState.belongsTo.type === "profile"
 		: location.pathname.startsWith('/user/') || null;
 	const subredditName = isProfile ? `u_${params.subredditName}` : params.subredditName;
+	const isPostAgeGated = clientVars.isAgeGated && subredditName && gatedSubreddits.has(subredditName.toLowerCase());
 
+	if (ageRestrictedPosts.has(postId) || isPostAgeGated) {
+		if (isPostAgeGated) ageRestrictedPosts.add(postId);
+		return await postCommentsResponse(postId, focusedCommentId, params);
+	}
 
 	try {
 		// Crosspost creation page
@@ -99,7 +110,6 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 			numParents: 4,
 			...(isPreload && {
 				count: 25,
-				truncate: 25,
 				includeAwards: false
 			}),
 		}
@@ -150,7 +160,6 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 			commentForest = data.postInfoById?.commentForest as CommentForestTreesFragmentFragment;
 		}
 
-
 		return {
 			jsonResponse: JSON.stringify(
 				makePostCommentsStateGql({
@@ -165,9 +174,15 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 				})
 			),
 			status: 200
-		};
+		}
+
 	} catch(e) {
 		if (e instanceof RedditAPIError) {
+			if (e.status === 451 && e.reason !== "LEGAL_REQUEST") {
+				logger.wrn(`Switching to legacy API due to potential age restrictions`);
+				ageRestrictedPosts.add(postId);
+				return await postCommentsResponse(postId, focusedCommentId, params);
+			}
 			return {
 				jsonResponse: e.rawPayload,
 				status: e.status
@@ -183,6 +198,9 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 }
 
 export const moreCommentsResponseGql = async (postId: string, payload: string) => {
+	if (ageRestrictedPosts.has(postId))
+		return await moreCommentsResponse(postId, payload);
+
 	try {
 		const [depth, cursor, sortType] = JSON.parse(payload) as [number, string, string];
 		const data = await gqlFetch<PostCommentsQuery, PostCommentsQueryVariables>(

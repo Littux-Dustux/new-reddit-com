@@ -73,7 +73,9 @@ export const antiGifFuckGifs = (mediaMetadata: Record<string, any> | null) => {
 	if (!mediaMetadata) return null;
 	for (const media of Object.values(mediaMetadata)) {
 		if (media.e === "AnimatedImage") {
-			media.s.gif = `mp4:${media.s.mp4}|${media.p.find((m: any) => m.y > 100)?.u ?? media.p[0].u}`;
+			media.s.gif = media.s.mp4
+				? `mp4:${media.s.mp4}|${media.p.find((m: any) => m.y > 100)?.u ?? media.p[0].u}`
+				: media.p[media.p.length-1].u;
 		}
 	}
 	return mediaMetadata;

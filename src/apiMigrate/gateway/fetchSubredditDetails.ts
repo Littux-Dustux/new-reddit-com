@@ -16,7 +16,7 @@ export async function fetchSubredditPageExtra(
 	subredditName: string | null | undefined,
 	includeStructuredStyles: boolean = true,
 	isNotPreload: boolean = true
-): Promise<{ structuredStyles: any; subredditInfo: any; postFlairsV2: any; userFlairsV2: any; preferences?: any; }> {
+): Promise<{ structuredStyles: any; subredditInfo: any; postFlairsV2?: any; userFlairsV2?: any; preferences?: any; }> {
 
 	if (!subredditName) return {
 		structuredStyles: null,

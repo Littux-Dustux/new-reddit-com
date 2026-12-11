@@ -46,14 +46,30 @@ export async function genericListingR2(
 }
 
 
-export async function arcticShiftListing(username: string, isPostPage: boolean, token?: string | null, isSortAsc?: boolean) {
+export async function arcticShiftListing(target: string, isSubreddit: boolean, token?: string | null, isSortAsc?: boolean, isPostPage?: boolean) {
+	const data = await fetchArcticShiftListing(target, isPostPage ?? false, token, isSortAsc, isSubreddit);
+	if (data.error) {
+		return {
+			jsonResponse: JSON.stringify(data),
+			status: data.error,
+		}
+	}
+
+	return {
+		jsonResponse: JSON.stringify(await postAndCommentsListing(data.children, data.after as string | null)),
+		status: 200,
+	}
+}
+
+
+export async function fetchArcticShiftListing(target: string, isPostPage: boolean, token?: string | null, isSortAsc?: boolean, isSubreddit?: boolean) {
 	try {
 		const pageSize = !token
 			? isPostPage ? 10 : 20
 			: isPostPage ? 25 : 50;
 
 		const params: Record<string, string> = {
-			author: username,
+			...(isSubreddit ? { subreddit: target } : { author: target }),
 			limit: '' + pageSize,
 			sort: isSortAsc ? 'asc' : 'desc',
 		}
@@ -67,12 +83,8 @@ export async function arcticShiftListing(username: string, isPostPage: boolean, 
 		} else if (isSortAsc) {
 			showToast({
 				kind: ToastType.Custom,
-				text: "Note: There is no \"Top\" sort in arctic-shift. Instead, you're seeing this person's oldest content first.",
+				text: `Note: There is no \"Top\" sort in arctic-shift. Instead, you're seeing this ${isSubreddit ? 'subreddit' : 'person'}'s oldest content first.`,
 			}, 10e3);
-		}
-
-		if (isPostPage) {
-			params.md2html = 'true';
 		}
 
 		const { data, error } = await (
@@ -84,39 +96,31 @@ export async function arcticShiftListing(username: string, isPostPage: boolean, 
 		if (error) {
 			logger.err(`Error while fetching from arctic-shift: ${error}`);
 			return {
-				jsonResponse: JSON.stringify({
-					error: 500,
-					message: error,
-				}),
-				status: 500,
+				error: 500,
+				message: error,
 			}
 		}
 
-		showToast({
-			kind: 2,
-			text: `Fetched ${data.length} ${isPostPage ? 'posts' : 'comments'} for u/${username} from arctic-shift`
-		});
-
 		const lastItem = data.length === pageSize ? data[data.length - 1] : null;
 
+		showToast({
+			kind: 2,
+			text: `Fetched ${data.length} ${isPostPage ? 'posts' : 'comments'} for ${isSubreddit ? `r/${target}` : `u/${target}`} from arctic-shift`
+		});
+
 		return {
-			jsonResponse: JSON.stringify(
-				await postAndCommentsListing(
-					data.map((item: any) => ({
-						kind: isPostPage ? 't3' : 't1',
-						data: item,
-					})),
-					lastItem ? '' + lastItem.created_utc : null,
-				).then(state => { logger.dbg("State:", state); return state; })
-			), 
-			status: 200,
+			error: null,
+			children: data.map((item: any) => ({
+				kind: isPostPage ? 't3' : 't1',
+				data: item,
+			})),
+			after: lastItem ? '' + lastItem.created_utc : null,
 		}
+
 	} catch (e) {
-		logger.crt(`Error fetching arctic-shift listing for ${JSON.stringify({ username, isPostPage })}: ${errToStr(e)}`, e);
-		return {
-			jsonResponse: e instanceof RedditAPIError ? e.rawPayload : '{"status":500,"message":"Error fetching listing"}',
-			status: 500,
-		}
+		const errStr = errToStr(e);
+		logger.crt(`Error fetching arctic-shift listing for ${JSON.stringify({ target, isPostPage, isSubreddit })}: ${errStr}`, e);
+		return { error: 500, message: "Error fetching listing: " + errToStr }
 	}
 }
 

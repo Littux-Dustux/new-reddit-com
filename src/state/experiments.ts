@@ -1678,7 +1678,7 @@ export default {
 	"d2x_liveliness_avatar_presence_indicator": {
 		"id": 1879,
 		"name": "d2x_liveliness_avatar_presence_indicator",
-		"variant": "enabled",
+		"variant": "control_1",
 		"version": "24"
 	},
 	"d2x_netzdg_compliance": {
