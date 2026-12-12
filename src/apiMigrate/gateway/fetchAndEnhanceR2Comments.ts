@@ -108,16 +108,19 @@ export async function fixR2CommentsMedia(comments: Record<string, Comment>) {
 	if (blockedIds.length > 0) {
 		logger.log(`Loading ${blockedIds.length} comments from blocked user`, true);
 		commentFixerPromises.push(
-			getREST(`/api/info.json?id=${blockedIds.join(",")}&raw_json=1&profile_img=1&rtj=only`, { anonymous: true })
-				.then(({ data: { children } }) => {
-					for (const { data: { name, author, author_fullname, profile_img, rtjson } } of children) {
-						const noticeText = `Comment ${name} loaded from logged-out API (why: u/${author} blocked you)`;
-						blockedByUserNames.add(author.toLowerCase());
+			gqlFetch('LiveCommentsByIds', '204ea18ae788f27a86ce0eba13ab51755afb0d1a4d5f10aa2f58096e2b8ad1f7',
+				{ ids: blockedIds, includeAwards: false, includeIsGildable: false, commentAnnotationTypes: [], includePremiumAvatarTreatment: false, includeRedditHandleInfo: false, includeVerificationStatus: false },
+				{ anonymous: true }
+			).then(({ commentsByIds }) => {
+					for (const { id, content: { richtext }, authorInfo: { id: authorId, name, iconSmall } } of commentsByIds) {
+						const noticeText = `Comment ${name} loaded from logged-out API (why: u/${name} blocked you)`;
+						blockedByUserNames.add(name.toLowerCase());
 
-						const comment = comments[name] as Comment;
-						comment.author = author;
-						comment.authorId = author_fullname;
-						comment.profileImage = profile_img;
+						const comment = comments[id] as Comment;
+						const rtjson = JSON.parse(richtext);
+						comment.author = name;
+						comment.authorId = authorId;
+						comment.profileImage = iconSmall?.url;
 						comment.media.richtextContent = {
 							document: (rtjson.document as Document).concat(
 								{ e: "hr" },
