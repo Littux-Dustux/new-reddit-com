@@ -106,8 +106,8 @@ export async function handlePostFeedAndOtherDiscussions({ postId, includeOtherDi
 }
 
 async function loadOtherDiscussionsForPost(postId: string) {
-	const response = await getREST(`/duplicates/${postId.slice(3)}.json?raw_json=1&rtj=only&allow_over18=1&sort=new`, { cookieAuth: true });
-	const data = response[0].data;
+	const response = await getREST(`/duplicates/${postId.slice(3)}.json?raw_json=1&rtj=only&allow_over18=1&sort=top&limit=100`, { cookieAuth: true });
+	const data = response[1].data;
 	const listingState = await postAndCommentsListing(data.children, data.after);
 
 	window.store.dispatch({
