@@ -12,6 +12,8 @@ import type { SubredditFilterVars } from "../../../features/filterReddit/checkSu
 import { checkR2PostFiltered } from "../../../features/filterReddit/checkPost";
 import type { PostPage } from "../../../features/filterReddit/types";
 import markdownToRichText from "./richtext";
+import { REDDIT_DOMAINS } from "../../../constants";
+import { convertRedditUrlToEmbed } from "../utils";
 
 
 const getFlair = (data: any): PostFlair[] => {
@@ -43,6 +45,8 @@ const getFlair = (data: any): PostFlair[] => {
 };
 
 const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment, postFromState?: Post): Media | null => {
+	if (data.crosspost_parent) return null;
+
 	const isPreviewEnabled = data.preview?.enabled;
 	const isObscured = data.over_18 || data.spoiler;
 	let obfuscatedUrl = null;
@@ -55,7 +59,6 @@ const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment, postFromSt
 	};
 
 	const baseMedia = {
-		type: "rtjson",
 		markdownContent: data.selftext,
 		obfuscated: obfuscatedUrl,
 		rteMode: data.rte_mode,
@@ -157,6 +160,21 @@ const getMedia = (data: any, devvitData?: DevvitPostFragmentFragment, postFromSt
 			obfuscated: obfuscatedUrl,
 			resolutions: variants.gif ? variants.gif.resolutions : images.resolutions,
 		};
+	};
+
+	if (data.is_self) {
+		baseMedia.type = 'rtjson';
+		return baseMedia;
+	};
+
+	if (data.url && !data.url.startsWith('/')) {
+		const url = new URL(data.url);
+		if (REDDIT_DOMAINS.has(url.hostname)) {
+			return {
+				...baseMedia,
+				...convertRedditUrlToEmbed(url)
+			}
+		}
 	};
 
 	if (baseMedia.richtextContent?.document.length) return baseMedia;

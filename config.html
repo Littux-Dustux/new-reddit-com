@@ -476,6 +476,7 @@
 				},
 				api: {
 					useGraphQL: { subredditPage: false, postComments: true },
+					homeFeed: 0,
 					curationArcticComments: true,
 					curationPosts: 1,
 					fetchDevvitPostInfo: true
@@ -520,9 +521,10 @@
 					fields: [
 						{ path: "api.useGraphQL.subredditPage", label: "Use GraphQL for subreddit pages", type: "boolean" },
 						{ path: "api.useGraphQL.postComments", label: "Use GraphQL for post comments", type: "boolean" },
+						{ path: "api.homeFeed", label: "Home feed source", type: "select", options: [[0, "GraphQL HomeElements"], [1, "GraphQL subscribed subreddits multi"], [2, "Old Reddit home feed"]] },
 						{ path: "api.curationArcticComments", label: "Bypass profile curation for comments", description: "Use Arctic Shift comment history where available.", type: "boolean" },
 						{ path: "api.curationPosts", label: "Post profile curation bypass method", type: "select", options: [[0, "Arctic Shift"], [1, "Reddit Search"], [2, "Unchanged"]] },
-						{ path: "api.fetchDevvitPostInfo", label: "Fetch Devvit post information", type: "boolean" }
+						{ path: "api.fetchDevvitPostInfo", label: "Fetch Devvit post information", type: "boolean" },
 					]
 				},
 				{

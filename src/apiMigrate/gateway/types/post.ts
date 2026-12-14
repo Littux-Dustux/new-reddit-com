@@ -19,7 +19,7 @@ export interface MediaText extends MediaBase {
 }
 
 export interface MediaRichtext extends MediaBase {
-	type: "rtjson",
+	type?: "rtjson",
 }
 
 interface MediaImage extends MediaBase {
@@ -153,6 +153,15 @@ export interface Post extends PostAndCommentCommon {
 		width: number,
 		height: number,
 	} | null,
+	recommendationContext?: {
+		content: RichTextContent,
+		isContextHidden: boolean,
+		source: {
+			source?: string,
+			subredditId?: string,
+			subredditName?: string
+		}
+	};
 	removedBy?: string | null,
 	removedByCategory: Lowercase<RemovedByCategory>,
 	saved?: boolean,

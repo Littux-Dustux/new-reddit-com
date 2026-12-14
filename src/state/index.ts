@@ -1,8 +1,10 @@
+import type { Award, AwardFromState } from '../apiMigrate/gateway/types/award';
 import type { Comment } from '../apiMigrate/gateway/types/comment';
 import type { Post } from '../apiMigrate/gateway/types/post';
 import type { Subreddit, SubredditAboutInfo } from '../apiMigrate/gateway/types/subreddit';
 import { clientConfig } from '../features/settings';
 import { addIdentityToState, addPrefsV1ToState } from './addIdentity';
+import { loadModeratedSubreddits } from './addModeratedSubs';
 import addUserRels from './addUserRels';
 import experiments from './experiments';
 
@@ -209,7 +211,7 @@ export const state = {
 				tiers: null,
 			},
 			*/
-		},
+		} as Record<string, AwardFromState>,
 		sortedUsable: {
 			api: { pending: {} },
 			order: {
@@ -1048,10 +1050,11 @@ export const state = {
 	},
 };
 
-export const hydrateState = () => {
+export const hydrateState = async () => {
 	addPrefsV1ToState();
 	addUserRels();
-	return addIdentityToState(state);
+	await addIdentityToState(state);
+	loadModeratedSubreddits();
 };
 
 

@@ -27,18 +27,12 @@ export const convertSingleGqlMediaAsset = (asset: RichtextMedia, isPost: boolean
 					e: "Image",
 					status: "valid",
 					id: asset.id,
-					...(asset.obfuscated_small && {
-						o: [{
-							u: asset.obfuscated_small.url,
-							x: asset.obfuscated_small.dimensions.width,
-							y: asset.obfuscated_small.dimensions.height,
-						}],
-					}),
 					s: {
 						u: asset.url,
 						x: asset.width,
 						y: asset.height,
 					},
+					o: convertGqlMediaAssetRes(asset, 'obfuscated_', isPost),
 					p: convertGqlMediaAssetRes(asset, '', isPost),
 				}
 				: getUnavailableMediaAsset(asset.id, asset.status)
@@ -53,11 +47,12 @@ export const convertSingleGqlMediaAsset = (asset: RichtextMedia, isPost: boolean
 						x: asset.width,
 						y: asset.height,
 						// @ts-ignore
-						gif: asset.mp4Url ? `mp4:${asset.mp4Url}|${asset.medium?.url}` : asset.url,
+						gif: asset.mp4Url ? `mp4:${asset.mp4Url}|${asset.medium?.url}` : getLargestImage(asset, '', 3),
 						// @ts-ignore
 						mp4: asset.mp4Url,
 					},
 					p: convertGqlMediaAssetRes(asset, '', isPost),
+					o: convertGqlMediaAssetRes(asset, 'obfuscated_', isPost)
 				}
 				: getUnavailableMediaAsset(asset.id, asset.status)
 		default:

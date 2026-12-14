@@ -59,7 +59,7 @@ export const processSubredditGql = (data: any): Subreddit => ({
 	allowPredictions: false,
 	allowPredictionsTournament: false,
 	communityIcon: data.styles?.icon,
-	displayText: data.prefixedName,
+	displayText: data.prefixedName ?? (data.name.startsWith('u_') ? `u/${data.name.slice(2)}` : `r/${data.name}`),
 	freeFormReports: true,
 	icon: { url: data.styles?.legacyIcon?.url, width: 256, height: 256 },
 	id: data.id,
@@ -71,7 +71,9 @@ export const processSubredditGql = (data: any): Subreddit => ({
 	subscribers: data.subscribersCount,
 	title: data.title,
 	type: data.type?.toLowerCase(),
-	url: "/" + data.prefixedName + "/",
+	url: `/${data.prefixedName ?? (
+		data.name.startsWith('u_') ? `user/${data.name.slice(2)}` : `r/${data.name}`
+	)}/`,
 	whitelistStatus: data.whitelistStatus?.toLowerCase(),
 	wls: 6,
 });

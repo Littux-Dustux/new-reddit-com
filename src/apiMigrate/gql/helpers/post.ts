@@ -1,11 +1,8 @@
 import { gqlFetch } from "../../../api/gql";
-import { getREST } from "../../../api/rest";
 import { checkGqlPostFiltered } from "../../../features/filterReddit/checkPost";
 import type { SubredditFilterVars } from "../../../features/filterReddit/checkSubreddit";
 import { flushAndLogFilterHits } from "../../../features/filterReddit/filterLog";
 import type { PostPage } from "../../../features/filterReddit/types";
-import { getState } from "../../../main";
-import { postAndCommentsListing } from "../../gateway/mappers/listing";
 import { fixAwardings } from "./award";
 import { fixFlair } from "./flair";
 import { convertShredditMediaRes } from "./media";
@@ -95,31 +92,5 @@ export function fixGqlListing(connection: any, currPage: PostPage, fn = fixGqlPo
 	return connection;
 }
 
-
-export async function handlePostFeedAndOtherDiscussions({ postId, includeOtherDiscussions }: any) {
-	if (includeOtherDiscussions) {
-		loadOtherDiscussionsForPost(postId);
-		return '{"data":{"postInfoById":null}}';
-	}
-
-	return '{"data":{}}';
-}
-
-async function loadOtherDiscussionsForPost(postId: string) {
-	const response = await getREST(`/duplicates/${postId.slice(3)}.json?raw_json=1&rtj=only&allow_over18=1&sort=top&limit=100`, { cookieAuth: true });
-	const data = response[1].data;
-	const listingState = await postAndCommentsListing(data.children, data.after);
-
-	window.store.dispatch({
-		type: 'OTHER_DISCUSSIONS_POSTS_LOADED',
-		payload: {
-			key: `${postId}--[onotherdiscussions]`,
-			meta: getState().meta,
-			postId,
-			count: listingState.dist,
-			...listingState,
-		}
-	})
-}
 
 (window as any).fixSvcGqlPost = fixSvcGqlPost;

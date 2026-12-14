@@ -2,7 +2,8 @@ import type { InterceptorHandler } from "../interceptXhr";
 import { gqlFetch } from "../../api/gql";
 import { getLogger } from "../../logging/logger";
 import idMapping from './oldGqlIdNameMap.json';
-import { type OldOperation, gqlFedMap } from "./mapping";
+import { gqlFedMap } from "./mapping";
+import { type OldOperation } from "./mappingTypes";
 import svcGqlFetch from "../../api/shredditGql";
 import { RedditAPIError } from "../../api/restErr";
 
@@ -43,11 +44,12 @@ export const gqlMigrationInterceptor: InterceptorHandler = async (_, data: any) 
 
 	if (mapping.process) return {
 		jsonResponse: await mapping.process(variables),
-		status: 200
+		status: 200,
+		noReturn: mapping.noReturn,
 	};
 	if (mapping.mapVars) variables = mapping.mapVars(variables);
 
-	
+
 	let gqlData;
 
 	try {

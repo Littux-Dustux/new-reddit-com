@@ -57,7 +57,7 @@ export function convertRedditUrlToEmbed(url: URL) {
 
 	const finalUrl = isSupported ? url.href : url.pathname;
 	return {
-		type: "embed",
+		type: "embed" as 'embed',
 		content: finalUrl,
 		height: 468,
 		width: 640,

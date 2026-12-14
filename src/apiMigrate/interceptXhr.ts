@@ -8,16 +8,15 @@ export type InterceptorHandler = (
 	jsonResponse: string,
 	status: number,
 	statusText?: string,
-	headers?: Record<string, string>
+	headers?: Record<string, string>,
+	noReturn?: boolean
 }>;
-
 
 
 // Make it globally available
 (window as any).addInterceptor = addInterceptor;
 const interceptorRegistry = new Map<string, Map<string, InterceptorHandler>>();
 const logger = getLogger('interceptXhr');
-
 
 
 export function addInterceptor(domain: string, method: string, handler: InterceptorHandler): void {
@@ -40,7 +39,7 @@ async function createFakeXHR(xhr: XMLHttpRequest, data: any, handler: Intercepto
 		const isApiError = e instanceof RedditAPIError;
 
 		if (!(isApiError && e.status === 0)) {
-			logger.err(`Error running intercepter for ${(xhr as any)._domain}: ${errToStr(e)}`);
+			logger.err(`Error running intercepter for ${(xhr as any)._domain}: ${errToStr(e)}`, true, e);
 		};
 
 		return {
@@ -48,6 +47,7 @@ async function createFakeXHR(xhr: XMLHttpRequest, data: any, handler: Intercepto
 			status: 0,
 			statusText: isApiError ? e.message : "OK",
 			headers: {} as Record<string, string>,
+			noReturn: false,
 		};
 	});
 
@@ -55,11 +55,13 @@ async function createFakeXHR(xhr: XMLHttpRequest, data: any, handler: Intercepto
 		jsonResponse,
 		status,
 		statusText = "OK",
+		noReturn,
 		headers = {
 			"content-type": "application/json; charset=utf-8",
 		}
 	} = await handlerPromise;
 
+	if (noReturn) return;
 
 	Object.defineProperties(xhr, {
 		status: { value: status },

@@ -68,6 +68,11 @@ interface ImageAssetR2 {
 		y: number,
 		u: string
 	}[],
+	o: {
+		x: number,
+		y: number,
+		u: string
+	}[]
 }
 
 export type MediaAssetR2 =

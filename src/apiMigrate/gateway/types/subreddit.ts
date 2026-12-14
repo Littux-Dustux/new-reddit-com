@@ -1,27 +1,27 @@
 import type { AdWhitelistStatus, CommentMediaType, SubredditNotificationLevel, SubredditType } from "../../../api/types/gql"
 
 export interface Subreddit {
-	acceptFollowers: boolean,
+	acceptFollowers?: boolean,
 	allowChatPostCreation?: boolean,
 	allowPredictions?: boolean,
 	allowPredictionsTournament?: boolean,
 	communityIcon: string,
 	displayText: string,
-	freeFormReports: boolean,
+	freeFormReports?: boolean,
 	icon: { url: string, width: number, height: number },
 	id: string,
 	isChatPostFeatureEnabled?: boolean,
 	isNSFW: boolean,
-	isQuarantined: boolean,
+	isQuarantined?: boolean,
 	name: string,
-	primaryColor: string,
+	primaryColor?: string,
 	subscribers: number,
 	title: string,
 	type: Lowercase<SubredditType>,
 	/** don't forget trailing slash */
 	url: string,
-	whitelistStatus: Lowercase<AdWhitelistStatus>,
-	wls: 6,
+	whitelistStatus?: Lowercase<AdWhitelistStatus>,
+	wls?: 6,
 }
 
 export interface SubredditAboutInfo {

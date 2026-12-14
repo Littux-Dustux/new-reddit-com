@@ -4079,6 +4079,148 @@ export type UserProfileQuery = UserProfileQuery_Query;
 
 export type SocialLinkFragmentFragment = { __typename?: 'SocialLink', id: string, type: SocialLinkType, title: string, handle: string | null, outboundUrl: string };
 
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_styles_Styles_legacyIcon_MediaSource = { __typename?: 'MediaSource', url: string };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_styles_Styles = { __typename?: 'Styles', legacyPrimaryColor: string | null, primaryColor: string | null, icon: string, legacyIcon: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_styles_Styles_legacyIcon_MediaSource };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_modPermissions_ModPermissions = { __typename: 'ModPermissions' };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_PrivateSubreddit = { __typename: 'PrivateSubreddit' };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit = { __typename: 'Subreddit', id: string, name: string, prefixedName: string, isFavorite: boolean, isSubscribed: boolean, isNsfw: boolean, type: SubredditType, styles: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_styles_Styles, modPermissions: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_modPermissions_ModPermissions };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_UnavailableSubreddit = { __typename: 'UnavailableSubreddit', id: string, name: string, forbiddenReason: SubredditForbiddenReason };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node =
+  | UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_PrivateSubreddit
+  | UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit
+  | UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_UnavailableSubreddit
+;
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge = { __typename?: 'SubredditEdge', node: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_pageInfo_PageInfo = { __typename: 'PageInfo', hasNextPage: boolean | null, endCursor: string | null };
+
+export type UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing = { __typename?: 'SubredditListing', edges: Array<UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge>, pageInfo: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_pageInfo_PageInfo };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo_DeletedRedditor = { __typename: 'DeletedRedditor' };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo_Redditor = { __typename: 'Redditor', prefixedName: string };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo_UnavailableRedditor = { __typename: 'UnavailableRedditor' };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo =
+  | UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo_DeletedRedditor
+  | UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo_Redditor
+  | UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo_UnavailableRedditor
+;
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_styles_Styles_legacyIcon_MediaSource = { __typename?: 'MediaSource', url: string };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_styles_Styles = { __typename?: 'Styles', legacyPrimaryColor: string | null, icon: string, legacyIcon: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_styles_Styles_legacyIcon_MediaSource };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile = { __typename: 'Profile', id: string, name: string, isSubscribed: boolean, isFavorite: boolean, isNsfw: boolean, redditorInfo: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo, styles: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_styles_Styles };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor = { __typename: 'Redditor', profile: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge = { __typename?: 'RedditorEdge', node: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor | null };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_pageInfo_PageInfo = { __typename: 'PageInfo', hasNextPage: boolean | null, endCursor: string | null };
+
+export type UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing = { __typename?: 'RedditorListing', edges: Array<UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge>, pageInfo: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_pageInfo_PageInfo };
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_PrivateSubreddit = { __typename: 'PrivateSubreddit' };
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_Subreddit = { __typename: 'Subreddit', id: string, name: string, prefixedName: string, isFavorite: boolean, isSubscribed: boolean, isNsfw: boolean, type: SubredditType, styles: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_styles_Styles, modPermissions: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_modPermissions_ModPermissions };
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_UnavailableSubreddit = { __typename: 'UnavailableSubreddit' };
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node =
+  | UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_PrivateSubreddit
+  | UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_Subreddit
+  | UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_UnavailableSubreddit
+;
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge = { __typename?: 'SubredditEdge', node: UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node };
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_pageInfo_PageInfo = { __typename: 'PageInfo', hasNextPage: boolean | null, endCursor: string | null };
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing = { __typename?: 'SubredditListing', edges: Array<UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge>, pageInfo: UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing_pageInfo_PageInfo };
+
+export type UserSubredditsQuery_identity_Identity_redditor_Redditor = { __typename?: 'Redditor', moderatedSubreddits: UserSubredditsQuery_identity_Identity_redditor_Redditor_moderatedSubreddits_SubredditListing };
+
+export type UserSubredditsQuery_identity_Identity = { __typename?: 'Identity', subscribedSubredditInfos?: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing, followedRedditorsInfo?: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing, redditor?: UserSubredditsQuery_identity_Identity_redditor_Redditor | null };
+
+export type UserSubredditsQuery_Query = { identity: UserSubredditsQuery_identity_Identity | null };
+
+
+export type UserSubredditsQueryVariables = Exact<{
+  fetchSubscribed: Scalars['Boolean']['input'];
+  subscribedAfter?: InputMaybe<Scalars['String']['input']>;
+  fetchFollowed: Scalars['Boolean']['input'];
+  followedAfter?: InputMaybe<Scalars['String']['input']>;
+  fetchModerated: Scalars['Boolean']['input'];
+  moderatedAfter?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type UserSubredditsQuery = UserSubredditsQuery_Query;
+
+export type SubredditListItemFragmentFragment = { __typename?: 'Subreddit', id: string, name: string, prefixedName: string, isFavorite: boolean, isSubscribed: boolean, isNsfw: boolean, type: SubredditType, styles: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_styles_Styles, modPermissions: UserSubredditsQuery_identity_Identity_subscribedSubredditInfos_SubredditListing_edges_SubredditEdge_node_Subreddit_modPermissions_ModPermissions };
+
+export type ProfileListItemFragmentFragment = { __typename?: 'Profile', id: string, name: string, isSubscribed: boolean, isFavorite: boolean, isNsfw: boolean, redditorInfo: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_redditorInfo, styles: UserSubredditsQuery_identity_Identity_followedRedditorsInfo_RedditorListing_edges_RedditorEdge_node_Redditor_profile_Profile_styles_Styles };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_modPermissions_ModPermissions = { __typename?: 'ModPermissions', isAllAllowed: boolean, isAccessEnabled: boolean, isConfigEditingAllowed: boolean, isFlairEditingAllowed: boolean, isMailEditingAllowed: boolean, isPostEditingAllowed: boolean, isWikiEditingAllowed: boolean, isChatConfigEditingAllowed: boolean, isChatOperator: boolean, isChannelsEditingAllowed: boolean, isCommunityChatEditingAllowed: boolean };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_styles_Styles_legacyIcon_MediaSource = { __typename?: 'MediaSource', url: string };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_styles_Styles = { __typename?: 'Styles', icon: string, legacyIcon: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_styles_Styles_legacyIcon_MediaSource };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_PrivateSubreddit = { __typename?: 'PrivateSubreddit', id: string, name: string, modPermissions: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_modPermissions_ModPermissions | null, styles: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_styles_Styles | null };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_Subreddit = { __typename?: 'Subreddit', id: string, name: string, modPermissions: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_modPermissions_ModPermissions, styles: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_styles_Styles };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_UnavailableSubreddit = { __typename?: 'UnavailableSubreddit', id: string, name: string, modPermissions: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_modPermissions_ModPermissions | null, styles: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_SubredditInfo_styles_Styles | null };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node =
+  | GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_PrivateSubreddit
+  | GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_Subreddit
+  | GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node_UnavailableSubreddit
+;
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge = { __typename?: 'SubredditEdge', node: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge_node };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_pageInfo_PageInfo = { __typename?: 'PageInfo', hasNextPage: boolean | null, hasPreviousPage: boolean | null, startCursor: string | null, endCursor: string | null };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing = { __typename?: 'SubredditListing', edges: Array<GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_edges_SubredditEdge>, pageInfo: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing_pageInfo_PageInfo };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_DeletedRedditor = { __typename: 'DeletedRedditor' };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_Redditor = { __typename: 'Redditor', moderatedSubreddits: GetModeratedSubredditsQuery_redditorInfoById_Redditor_moderatedSubreddits_SubredditListing };
+
+export type GetModeratedSubredditsQuery_redditorInfoById_UnavailableRedditor = { __typename: 'UnavailableRedditor' };
+
+export type GetModeratedSubredditsQuery_redditorInfoById =
+  | GetModeratedSubredditsQuery_redditorInfoById_DeletedRedditor
+  | GetModeratedSubredditsQuery_redditorInfoById_Redditor
+  | GetModeratedSubredditsQuery_redditorInfoById_UnavailableRedditor
+;
+
+export type GetModeratedSubredditsQuery_Query = { redditorInfoById: GetModeratedSubredditsQuery_redditorInfoById | null };
+
+
+export type GetModeratedSubredditsQueryVariables = Exact<{
+  moderatorId: Scalars['ID']['input'];
+  before?: InputMaybe<Scalars['String']['input']>;
+  after?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  last?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+
+export type GetModeratedSubredditsQuery = GetModeratedSubredditsQuery_Query;
+
 export type AgeGatingQuery_ageInfo_AgeInfo = { __typename?: 'AgeInfo', ageGateType: AgeGateType };
 
 export type AgeGatingQuery_Query = { isInAgeGatedRegion?: boolean, ageCollectionStatus?: AgeCollectionStatus, ageInfo?: AgeGatingQuery_ageInfo_AgeInfo };

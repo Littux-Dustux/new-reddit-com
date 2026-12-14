@@ -29,6 +29,7 @@ const defaultHeaders = {
 	"Accept": "application/json",
 	"Origin": "https://oauth.reddit.com",
 	"Referer": "https://oauth.reddit.com/r/ReturnNewReddit/",
+	"X-Reddit-Web-Client": "web2x",
 }
 
 /**

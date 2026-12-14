@@ -5,7 +5,7 @@ import type { GetModSubredditFeedPostElementsQuery, SubredditFeedElementsQuery, 
 import { getLogger } from "../../logging";
 import { getState } from "../../main";
 import { errToStr } from "../../utils/misc";
-import { postsListingGql } from "./mappers/gql/listing";
+import { makePostsListingStateGql } from "./mappers/gql/listing";
 import { gatedSubreddits, subredditPostsPage } from "./subredditPostsPage";
 import { fetchSubredditPageExtra } from "./fetchSubredditDetails";
 import clientVars from "../../state/clientVars";
@@ -93,7 +93,7 @@ export async function subredditPostsPageGql(subredditOrSubreddits: string, param
 		}
 
 		return {
-			jsonResponse: JSON.stringify(postsListingGql(listing as any, subredditPageExtra)),
+			jsonResponse: JSON.stringify(makePostsListingStateGql(listing as any, subredditPageExtra, 'sub')),
 			status: 200
 		}
 

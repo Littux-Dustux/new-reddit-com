@@ -23,6 +23,7 @@ export interface ReturnNewRedditPrefs {
 		curationArcticComments: boolean;
 		curationPosts: CurationPostsMode;
 		fetchDevvitPostInfo: boolean;
+		homeFeed: HomeFeedSource;
 	};
 
 	// Enhancements
@@ -63,6 +64,12 @@ export enum MediaQuality {
 	Default = 8
 }
 
+export enum HomeFeedSource {
+	HomeElements = 0,
+	GqlMulti = 1,
+	R2Home = 2
+}
+
 export const clientConfig: ReturnNewRedditPrefs = {
 	version: 2,
 
@@ -88,6 +95,7 @@ export const clientConfig: ReturnNewRedditPrefs = {
 		curationArcticComments: true,
 		curationPosts: CurationPostsMode.RedditSearch,
 		fetchDevvitPostInfo: true,
+		homeFeed: HomeFeedSource.HomeElements,
 	},
 
 	enhancements: {

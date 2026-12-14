@@ -278,8 +278,8 @@ export function processGqlPost(post: GqlPost, devvit?: any, currPage?: PostPage,
 	const isFiltered = checkGqlPostFiltered(post, subVars, currPage);
 
 	return {
-		...processAwards(post.awardings ?? []),
 		...mapModerationInfoCommon(post.moderationInfo),
+		allAwardings: post.awardings && processAwards(post.awardings),
 		author: author?.name ?? "[deleted]",
 		authorId: author?.id ?? null,
 		authorIsBlocked: (post as any).isAuthorBlocked,
@@ -360,7 +360,7 @@ export function processGqlPost(post: GqlPost, devvit?: any, currPage?: PostPage,
 }
 
 
-export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null, state: StateBase, currPage: PostPage) {
+export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null, state: StateBase, currPage: PostPage, postRecContext?: any) {
 	const crossPost = post.crosspostRoot?.post;
 	if (crossPost) {
 		// @ts-ignore
@@ -438,7 +438,22 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 	}
 
 	// @ts-ignore
-	state.posts[post.id] = processGqlPost(post, post.devvit, currPage, subVars);
+	const mappedPost = processGqlPost(post, post.devvit, currPage, subVars);
+
+	if (postRecContext && postRecContext.content?.richtext) {
+		const { content, subreddit, typeIdentifier } = postRecContext;
+		mappedPost.recommendationContext = {
+			content: JSON.parse(content.richtext),
+			isContextHidden: false,
+			source: {
+				source: typeIdentifier?.toLowerCase(),
+				subredditId: subreddit?.id,
+				subredditName: subreddit?.prefixedName
+			}
+		}
+	}
+
+	state.posts[post.id] = mappedPost;
 
 	return state;
 }
