@@ -335,15 +335,15 @@ export function addPostToState(post: any, state: StateBase, currPage: PostPage, 
 
 	if (post.sr_detail) {
 		state.subredditAboutInfo[subId] ??= processSubredditAboutInfo(post.sr_detail);
-		state.subreddits[subId] ??= processSubreddit(post.sr_detail);
-
 		const ab = state.subredditAboutInfo[subId];
-		const s = state.subreddits[subId];
+		const mappedSub = processSubreddit(post.sr_detail);
+
+		state[mappedSub.type === 'user' ? 'profiles' : 'subreddits'][subId] ??= mappedSub;
 
 		sub = {
-			name: s.name,
+			name: mappedSub.name,
 			description: ab.publicDescription,
-			isNsfw: s.isNSFW,
+			isNsfw: mappedSub.isNSFW,
 		};
 
 		if (!appState.postFlair[subId])
@@ -352,9 +352,10 @@ export function addPostToState(post: any, state: StateBase, currPage: PostPage, 
 			state.userFlair[subId] ??= processSubredditUserFlair(post.sr_detail);
 
 	} else {
-		if (!appState.subreddits.models[subId]) {
+		const key = post.subreddit_type === 'user' ? 'profiles' : 'subreddits';
+		if (!appState[key].models[subId]) {
 			// @ts-ignore
-			state.subreddits[subId] ??= {
+			state[key][subId] ??= {
 				displayText: post.subreddit_name_prefixed,
 				id: post.subreddit_id,
 				name: post.subreddit,
@@ -369,7 +370,7 @@ export function addPostToState(post: any, state: StateBase, currPage: PostPage, 
 				url: `/r/${post.subreddit}/`
 			};
 
-			const s = state.subreddits[subId] as Subreddit;
+			const s = state[key][subId] as Subreddit;
 			const ab = state.subredditAboutInfo[subId];
 			sub = {
 				name: s.name,
@@ -378,7 +379,7 @@ export function addPostToState(post: any, state: StateBase, currPage: PostPage, 
 			}
 
 		} else {
-			const s = appState.subreddits.models[subId];
+			const s = appState[key].models[subId];
 			const ab = appState.subreddits.about[subId];
 			sub = {
 				name: s.name,

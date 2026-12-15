@@ -16,3 +16,8 @@ export const SUBREDDIT_REGEX = /^\/r\/\w+\/?$/;
 
 export const SPEZ_LASER_EYES_ICON = 'https://i.redd.it/2b0n9lmpcvvh1.png';
 export const MAX_COMMENTS_DEPTH = 16;
+
+// localStorage keys
+export const SUBSCRIBED_SUB_NAMES_KEY = 'subscribedNames';
+export const HOME_LAST_CURSOR_KEY = 'lastHomeFeedCursor';
+export const HOME_CURSOR_TTL = 3 * 3600e3; // 3 HOURS

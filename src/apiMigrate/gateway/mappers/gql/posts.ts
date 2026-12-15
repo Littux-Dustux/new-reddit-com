@@ -13,7 +13,7 @@ import { processSubredditPostFlairGql, processSubredditUserFlairGql } from "../f
 import { convertDevvitDataToIFrame } from "../posts";
 import { mapAdEvents } from "./ads";
 import { processAwards } from "./award";
-import { convertGqlMediaAssets, convertGqlResolutions, convertSingleGqlMediaAsset } from "./common";
+import { convertGqlMediaAssets, convertGqlResolutions, convertSingleGqlMediaAsset, getLargestImage } from "./common";
 import { getAuthorFlairFromGqlThing } from "./flair";
 import { mapModerationInfoCommon } from "./moderationInfo";
 import { processSubredditAboutInfoGql, processSubredditGql } from "./subreddit";
@@ -31,9 +31,18 @@ const vq = {
 }
 
 const getMedia = (data: GqlPostNonDeleted, devvitData?: DevvitPostFragmentFragment): Media | null => {
+	const postFromState = getState().posts.models[data.id];
+	if (postFromState) {
+		if (data.content && postFromState.media) {
+			postFromState.media.isRichtextPreview = false;
+			postFromState.media.richtextContent = JSON.parse(data.content.richtext);
+			return postFromState.media;
+		}
+	}
+
 	const media = data.media;
 	const obfuscatedUrl = (data.isNsfw || data.isSpoiler) && media?.obfuscated_still
-		? media.obfuscated_still.small.url
+		? getLargestImage(media.obfuscated_still, '', 3)
 		: null;
 	const baseMedia = {
 		obfuscated: obfuscatedUrl,
@@ -376,24 +385,21 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 		(state.authorFlair[subId] as any)[post.authorInfo.name] = getAuthorFlairFromGqlThing(post.authorFlair);
 
 	if (!appState.subreddits.models[subId]) {
+		const key = post.__typename.endsWith('SubredditPost') ? 'subreddits' : 'profiles';
 		if (sub) {
 			if (!appState.postFlair[subId])
 				state.postFlair[subId] ??= processSubredditPostFlairGql(sub);
 			if (!appState.features.userFlair[subId])
 				state.userFlair[subId] ??= processSubredditUserFlairGql(sub);
+
 			state.subredditAboutInfo[subId] ??= processSubredditAboutInfoGql(sub);
+			state[key][subId] ??= processSubredditGql(sub);
 
-			if (post.__typename.endsWith("SubredditPost")) {
-				state.subreddits[subId] ??= processSubredditGql(sub);
-			} else {
-				state.profiles[subId] ??= processSubredditGql(sub);
-			}
-
-		} else if (!state.subreddits[subId]) {
+		} else if (!state[key][subId]) {
 			//logger.err(`Missing subreddit data for ${subId}!`);
-			if (!appState.subreddits.models[subId])
+			if (!appState[key].models[subId])
 				// @ts-ignore
-				state.subreddits[subId] ??= {
+				state[key][subId] ??= {
 					displayText: 'r/unknown',
 					id: subId,
 					name: '',
@@ -404,7 +410,7 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 					},
 					isQuarantined: false,
 					subscribers: NaN,
-					type: 'public',
+					type: key === 'profiles' ? 'user' : 'public',
 					url: '/r/unknown/'
 				};
 			if (!appState.postFlair[subId])
@@ -440,7 +446,7 @@ export function addGqlPostToState(post: GqlPostNonDeleted, subId: string | null,
 	// @ts-ignore
 	const mappedPost = processGqlPost(post, post.devvit, currPage, subVars);
 
-	if (postRecContext && postRecContext.content?.richtext) {
+	if (postRecContext?.content?.richtext) {
 		const { content, subreddit, typeIdentifier } = postRecContext;
 		mappedPost.recommendationContext = {
 			content: JSON.parse(content.richtext),

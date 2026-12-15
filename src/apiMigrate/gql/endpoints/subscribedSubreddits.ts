@@ -3,6 +3,8 @@ import { isLoggedIn } from "../../../state";
 import type { SubredditForbiddenReason, UserSubredditsQuery, UserSubredditsQueryVariables } from "../../../api/types/gql";
 import type { Subreddit } from "../../gateway/types/subreddit";
 import { processSubredditGql } from "../../gateway/mappers/gql/subreddit";
+import { SUBSCRIBED_SUB_NAMES_KEY } from "../../../constants";
+import clientVars from "../../../state/clientVars";
 
 
 const getIconForForbiddenReason = (reason: SubredditForbiddenReason) => {
@@ -43,7 +45,7 @@ export async function loadSubscriptions() {
 				id: node.id,
 				name: node.name,
 				communityIcon: icon,
-				displayText: `${node.forbiddenReason}: r/${node.name}`,
+				displayText: `x/${node.forbiddenReason}/${node.name}`,
 				icon: {
 					url: icon,
 					width: 256,
@@ -66,8 +68,16 @@ export async function loadSubscriptions() {
 		}
 	};
 
+	const subredditNames: string[] = [];
+	Object.values(payload.subreddits).forEach(({ name }) => subredditNames.push(name));
+	Object.values(payload.profiles).forEach(({ name }) => subredditNames.push(name));
+	clientVars.subscribedSubredditNames = subredditNames;
+	localStorage.setItem(`${clientVars.loggedInUserId}-${SUBSCRIBED_SUB_NAMES_KEY}`, subredditNames.toString());
+
 	window.store.dispatch({
 		type: 'SUBSCRIPTION__FETCH_DATA_SUCCESS',
 		payload
 	});
 }
+
+clientVars

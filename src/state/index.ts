@@ -2,6 +2,7 @@ import type { Award, AwardFromState } from '../apiMigrate/gateway/types/award';
 import type { Comment } from '../apiMigrate/gateway/types/comment';
 import type { Post } from '../apiMigrate/gateway/types/post';
 import type { Subreddit, SubredditAboutInfo } from '../apiMigrate/gateway/types/subreddit';
+import { loadSubscriptions } from '../apiMigrate/gql/endpoints/subscribedSubreddits';
 import { clientConfig } from '../features/settings';
 import { addIdentityToState, addPrefsV1ToState } from './addIdentity';
 import { loadModeratedSubreddits } from './addModeratedSubs';
@@ -724,7 +725,7 @@ export const state = {
 	},
 	subredditStickyPosts: { data: {} },
 	subscriptions: {
-		api: { errors: null, fetched: false, pending: false },
+		api: { errors: null, fetched: true, pending: false },
 		favoriteMultiOrder: [],
 		favoriteProfileOrder: [],
 		favoriteSubredditOrder: [],
@@ -1055,6 +1056,7 @@ export const hydrateState = async () => {
 	addUserRels();
 	await addIdentityToState(state);
 	loadModeratedSubreddits();
+	loadSubscriptions();
 };
 
 

@@ -641,7 +641,7 @@ export const gqlFedMap: GqlFedMapping = {
 	ProfileFollowers: {
 		operationName: "FollowedByRedditors",
 		sha256Hash: "cd7f3a824a09e34fb5765767494f37b725ffad2172e479a7b188786f8425ec72", // iOS app
-		mapVars: ({ first, after, searchQuery }) => ({ limit: first, from: after, searchQuery }),
+		mapVars: ({ first, after, searchQuery }) => ({ limit: first, after, searchQuery }),
 		mapResp: ({ identity }) => ({
 			identity: {
 				followedByRedditorsInfo: identity.followedByRedditorsInfo,

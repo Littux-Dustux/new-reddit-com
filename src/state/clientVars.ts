@@ -1,15 +1,19 @@
 import { gqlFetch } from "../api/gql";
 import type { AgeCollectionStatus, AgeGatingQuery, AgeGatingQueryVariables } from "../api/types/gql";
-import { AGE_VERIFY_URL, SPEZ_LASER_EYES_ICON } from "../constants";
+import { AGE_VERIFY_URL, SPEZ_LASER_EYES_ICON, SUBSCRIBED_SUB_NAMES_KEY } from "../constants";
 import { showToast, ToastType } from "../logging";
 
 const clientVars = {
-	isAgeGated: false
+	isAgeGated: false,
+	loggedInUserId: 'loggedOut',
+	subscribedSubredditNames: [] as string[]
 }
 
 export default clientVars;
 
 export async function loadClientVars() {
+	clientVars.subscribedSubredditNames = localStorage.getItem(`${clientVars.loggedInUserId}-${SUBSCRIBED_SUB_NAMES_KEY}`)?.split(',') ?? [];
+
 	const { ageInfo, ageCollectionStatus } = await gqlFetch<AgeGatingQuery, AgeGatingQueryVariables>(
 		'AgeGating', '906d0ea83c311eb24ecfb596ed4b70a2e8197065f0f223ca6d1c3d6bfad0e960',
 		{ fetchDetailedAgeInfo: true }

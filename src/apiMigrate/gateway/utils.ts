@@ -55,14 +55,15 @@ export function convertRedditUrlToEmbed(url: URL) {
 		isSupported = false
 	}
 
-	const finalUrl = isSupported ? url.href : url.pathname;
-	return {
-		type: "embed" as 'embed',
-		content: finalUrl,
-		height: 468,
-		width: 640,
-		provider: 'reddit'
-	}
+	if (isSupported)
+		return {
+			type: "embed" as 'embed',
+			content: url.href,
+			height: 468,
+			width: 640,
+			provider: 'reddit'
+		}
+	return {}
 }
 
 // src="https://embed.reddit.com/r/spezholedesign/?embed=true&theme=dark&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fpublish.reddit.com%2Fembed"

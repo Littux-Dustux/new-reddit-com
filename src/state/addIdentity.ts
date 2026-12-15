@@ -3,6 +3,7 @@ import { gqlFetch } from "../api/gql";
 import { convertFullnameToNum } from "../api/localhost";
 import { getREST } from "../api/rest";
 import { getState, type State } from "../main";
+import clientVars from "./clientVars";
 import { getLoidState } from "./utils";
 
 export interface PrefsV1 {
@@ -346,6 +347,7 @@ export async function addIdentityToState(state: State) {
 	}
 
 	const id = identity.id;
+	clientVars.loggedInUserId = id;
 	document.cookie = `reddit_user_id=${convertFullnameToNum(id)}; path=/; SameSite=Lax; Expires=Fri, 31 Dec 9999 23:59:59 GMT;`;
 	document.cookie = `reddit_username=${identity.redditor?.name}; path=/; SameSite=Lax; Expires=Fri, 31 Dec 9999 23:59:59 GMT;`;
 

@@ -96,7 +96,7 @@ async function main() {
 				type: "@@router/CALL_HISTORY_METHOD",
 				payload: {
 					method: "replace",
-					args: ["/"],
+					args: ["/acknowledgements"],
 				}
 			});
 
