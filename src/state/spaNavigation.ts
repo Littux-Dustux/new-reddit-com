@@ -1,9 +1,9 @@
 import { gqlFetch } from "../api/gql";
 import { getLogger, showToast, ToastType } from "../logging";
-import { clientLoaded } from "../main";
 import { openImageModal, seeFullImageBtnClasses } from "../features/imageModal";
 import { clientConfig } from "../features/settings";
 import { REDDIT_DOMAINS } from "../constants";
+import clientVars from "./clientVars";
 
 const logger = getLogger("state:spaNavigation");
 const scrollPosByPath = new Map<string, { pos: number, selector?: string }>();
@@ -128,12 +128,14 @@ export async function setupSpaNavigation() {
 			const timeoutId = setTimeout(async () => {
 				pendingScroll = timeoutId;
 				const el = scrollPos.selector ? document.getElementById(scrollPos.selector) : document.documentElement;
-				if (el && el.scrollTop !== scrollPos.pos) {
-					while (el.scrollTop !== scrollPos.pos && pendingScroll === timeoutId) {
-						el.scrollTop = scrollPos.pos;
-						await new Promise(r => setTimeout(r, 50));
+				if (el) {
+					if (el.scrollTop !== scrollPos.pos) {
+						while (el.scrollTop !== scrollPos.pos && pendingScroll === timeoutId) {
+							el.scrollTop = scrollPos.pos;
+							await new Promise(r => setTimeout(r, 50));
+						}
+						logger.log(`Restored scroll position ${scrollPos.pos} for ${path}`);
 					}
-					logger.log(`Restored scroll position ${scrollPos.pos} for ${path}`, true);
 				} else {
 					logger.err(`Error restoring scroll position: element with ID '${scrollPos.selector}' was not found`);
 				}
@@ -141,7 +143,7 @@ export async function setupSpaNavigation() {
 		}
 	});
 
-	await clientLoaded;
+	await clientVars.clientLoaded;
 
 	const meta = document.createElement('meta');
 	meta.name = 'jsapi.consumer';

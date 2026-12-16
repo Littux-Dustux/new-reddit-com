@@ -3,11 +3,11 @@ import { getUserSubredditPref } from "../../api/localhost";
 import { getREST } from "../../api/rest";
 import { RedditAPIError } from "../../api/restErr";
 import { getLogger } from "../../logging";
-import { getState } from "../../main";
-import { isLoggedIn } from "../../state";
+import { getState } from '../../state/utils';
 import { errToStr } from "../../utils/misc";
 import { convertUnavailableGqlSubredditToGatewayError } from "./mappers/gql/subreddit";
 import { subredditNameToId } from "./mappers/subreddit";
+import clientVars from "../../state/clientVars";
 
 const logger = getLogger('fetchSubredditDetails');
 export const expectStatusCodes = new Set([403, 404]);
@@ -37,7 +37,7 @@ export async function fetchSubredditPageExtra(
 		}
 	}
 
-	const includeFlairs = isNotPreload && isLoggedIn.value;
+	const includeFlairs = isNotPreload && clientVars.isLoggedIn;
 
 	let includeUserFlairs = includeFlairs, includePostFlairs = includeFlairs;
 	if (includeFlairs) {

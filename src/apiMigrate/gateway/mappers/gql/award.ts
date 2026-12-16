@@ -1,5 +1,5 @@
 import type { AwardingTotalFragment2024Fragment } from "../../../../api/types/gql";
-import { getState } from "../../../../main";
+import { getState } from '../../../../state/utils';
 import type { Award } from "../../types/award";
 import type { Post } from "../../types/post";
 

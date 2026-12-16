@@ -1,6 +1,6 @@
 import { subredditNameToId } from "../apiMigrate/gateway/mappers/subreddit";
 import { processModPermissionsGql } from "../apiMigrate/gateway/mappers/gql/subreddit";
-import { clientLoaded, getState } from "../main";
+import { getState } from './utils';
 import { gqlFetch } from "../api/gql";
 import type { GetModeratedSubredditsQuery, GetModeratedSubredditsQueryVariables } from "../api/types/gql";
 

@@ -1,5 +1,5 @@
 import { getLogger } from "../../../logging";
-import { getState } from "../../../main";
+import { getState } from '../../../state/utils';
 import type { SubredditState } from "../types/state";
 import type { Subreddit, SubredditAboutInfo } from "../types/subreddit";
 import { processSubredditPostFlair, processSubredditUserFlair } from "./flair";

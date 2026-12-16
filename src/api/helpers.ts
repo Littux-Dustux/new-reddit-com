@@ -1,8 +1,8 @@
 import { getLogger } from "../logging";
-import { getState } from "../main";
-import { isLoggedIn } from "../state";
+import { getState } from '../state/utils';
 import { getLoidState } from "../state/utils";
 import { convertHeadersStringToObject } from "../utils/misc";
+import clientVars from "../state/clientVars";
 
 export let redditSession: { value: string | null } = { value: null };
 export let loid: { value: string | null } = { value: null };
@@ -36,7 +36,7 @@ export const getRedditRequestHeaders = async (anonymous: boolean = false) => {
 
 	headers['Authorization'] = `Bearer ${await (anonymous ? getAnonymousToken : window.getToken)()}`;
 
-	if (!anonymous || !isLoggedIn.value) {
+	if (!anonymous || !clientVars.isLoggedIn) {
 		headers['x-reddit-loid'] = loid.value ?? window.loid;
 		if (redditSession.value) headers['x-reddit-session'] = redditSession.value;
 	} else if (anonLoid) {
@@ -79,7 +79,7 @@ export async function getAnonymousToken(): Promise<string> {
 		expiresAt: data.expiresAt,
 	};
 
-	if (!isLoggedIn.value) {
+	if (!clientVars.isLoggedIn) {
 		window.tokenCache = {
 			token: data.accessToken,
 			expires: data.expiresAt,

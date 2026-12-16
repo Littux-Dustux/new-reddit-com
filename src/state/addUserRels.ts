@@ -1,6 +1,7 @@
 import { gqlFetch } from "../api/gql";
 import { getREST } from "../api/rest";
-import { getState, type State } from "../main";
+import { type State } from ".";
+import { getState } from './utils';
 
 
 export default async function() {

@@ -1,6 +1,6 @@
 import type { PostsByIdsQuery_postsInfoByIds as GqlPost, SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_AdPost, SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_AdPost_crosspostRoot_CrosspostRoot_post_Post_poll_PostPoll as GqlPoll, SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_ProfilePost, SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection_edges_PostInfoEdge_node_SubredditPost, DevvitPostFragmentFragment, RemovedByCategory } from "../../../../api/types/gql"
 import { getLogger } from "../../../../logging";
-import { getState } from "../../../../main";
+import { getState } from '../../../../state/utils';
 import { checkGqlPostFiltered } from "../../../../features/filterReddit/checkPost";
 import type { SubredditFilterVars } from "../../../../features/filterReddit/checkSubreddit";
 import type { PostPage } from "../../../../features/filterReddit/types";
@@ -42,7 +42,7 @@ const getMedia = (data: GqlPostNonDeleted, devvitData?: DevvitPostFragmentFragme
 
 	const media = data.media;
 	const obfuscatedUrl = (data.isNsfw || data.isSpoiler) && media?.obfuscated_still
-		? getLargestImage(media.obfuscated_still, '', 3)
+		? getLargestImage(media.obfuscated_still, '', 3)?.url
 		: null;
 	const baseMedia = {
 		obfuscated: obfuscatedUrl,

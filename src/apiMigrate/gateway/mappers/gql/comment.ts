@@ -1,5 +1,5 @@
 import type { CommentForestTreesFragmentFragment, PdsBasicPostInfoFragmentFragment, PostCommentsQuery_postInfoById } from "../../../../api/types/gql";
-import { getState } from "../../../../main";
+import { getState } from '../../../../state/utils';
 import { clientConfig } from "../../../../features/settings";
 import type { Comment } from "../../types/comment";
 import type { Post } from "../../types/post";

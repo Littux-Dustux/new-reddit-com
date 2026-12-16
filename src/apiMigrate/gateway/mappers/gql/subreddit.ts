@@ -1,7 +1,7 @@
 import { gqlFetch } from "../../../../api/gql";
 import type { PostType } from "../../../../api/types/gql";
 import { getLogger } from "../../../../logging";
-import { getState } from "../../../../main";
+import { getState } from '../../../../state/utils';
 import type { SubredditState } from "../../types/state";
 import type { Subreddit, SubredditAboutInfo } from "../../types/subreddit";
 import { processSubredditPostFlairGql, processSubredditUserFlairGql } from "../flair";

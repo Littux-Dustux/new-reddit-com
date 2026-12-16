@@ -1,6 +1,6 @@
 import { GQL_REALTIME_URL } from "../constants";
 import { getLogger } from "../logging";
-import { isLoggedIn } from "../state";
+import clientVars from "../state/clientVars";
 import { getAnonymousToken } from "./helpers";
 
 const logger = getLogger('api:gqlRealtime');
@@ -31,7 +31,7 @@ function initSocket() {
 		this.send(JSON.stringify({
 			type: "connection_init",
 			payload: {
-				Authorization: `Bearer ${await (isLoggedIn.value ? window.getToken : getAnonymousToken)()}`,
+				Authorization: `Bearer ${await (clientVars.isLoggedIn ? window.getToken : getAnonymousToken)()}`,
 			},
 		}));
 	}

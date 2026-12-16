@@ -4,7 +4,7 @@ import { getREST, postREST } from "../../api/rest";
 import { RedditAPIError } from "../../api/restErr";
 import type { GetDevvitPostDataQuery } from "../../api/types/gql";
 import { getLogger } from "../../logging";
-import { getState } from "../../main";
+import { getState } from '../../state/utils';
 import { clientConfig } from "../../features/settings";
 import { errToStr } from "../../utils/misc";
 import { moreComments, postAndCommentsListing, postComments } from "./mappers/listing";
@@ -90,7 +90,7 @@ export async function postCommentsResponse(postID: string, commentID: string | u
 		}
 
 		const subredditPageExtra = subredditName && params.include?.includes("structuredStyles")
-			? fetchSubredditPageExtra(subredditName, !isPreload, !isPreload)
+			? fetchSubredditPageExtra(subredditName, !(isPreload || isProfile), !isPreload)
 			: null;
 
 		delete params.include;

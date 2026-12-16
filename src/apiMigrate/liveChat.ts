@@ -2,7 +2,7 @@ import { subscribe, unsubscribe } from "../api/gqlRealtime";
 import { getREST } from "../api/rest";
 import { RedditAPIError } from "../api/restErr";
 import { getLogger } from "../logging";
-import { getState } from "../main";
+import { getState } from '../state/utils';
 import { processSingleComment } from "./gateway/mappers/comments";
 import type { Post } from "./gateway/types/post";
 

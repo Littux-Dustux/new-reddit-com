@@ -1,5 +1,5 @@
 import { getLogger } from "../logging";
-import { getState } from "../main";
+import { getState } from '../state/utils';
 import type { APIResponse, AuthData, ErrorDetails, PatchSubredditPrefInput, SubredditPref, SubredditPrefInput, SubredditPrefResponse, Update, UpdateResponse } from "./types/localhost";
 
 export class APIError extends Error {

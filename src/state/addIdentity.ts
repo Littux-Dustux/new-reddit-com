@@ -1,8 +1,8 @@
-import { isLoggedIn, state } from ".";
 import { gqlFetch } from "../api/gql";
 import { convertFullnameToNum } from "../api/localhost";
 import { getREST } from "../api/rest";
-import { getState, type State } from "../main";
+import { type State } from ".";
+import { getState } from './utils';
 import clientVars from "./clientVars";
 import { getLoidState } from "./utils";
 
@@ -342,7 +342,7 @@ export async function addIdentityToState(state: State) {
 	if (!identity) {
 		// @ts-ignore
 		state.user.account = null;
-		isLoggedIn.value = false;
+		clientVars.isLoggedIn = false;
 		return;
 	}
 

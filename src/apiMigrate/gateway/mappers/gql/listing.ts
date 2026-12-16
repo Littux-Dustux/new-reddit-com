@@ -1,5 +1,5 @@
 import type { CommentForestTreesFragmentFragment, GetModSubredditFeedPostElementsQuery, PostsByIdsQuery_postsInfoByIds, SubredditFeedElementsQuery, SubredditFeedElementsQuery_postFeed_Subreddit_elements_SearchPostsConnection } from "../../../../api/types/gql";
-import { getState } from "../../../../main";
+import { getState } from '../../../../state/utils';
 import { flushAndLogFilterHits } from "../../../../features/filterReddit/filterLog";
 import type { Post } from "../../types/post";
 import type { SubredditListingStateBase, PostListingPageState, CommentListingPageState, CommentsPageState } from "../../types/state";

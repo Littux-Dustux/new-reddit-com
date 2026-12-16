@@ -1,5 +1,4 @@
 import { gqlFetch } from "../../../api/gql";
-import { isLoggedIn } from "../../../state";
 import type { SubredditForbiddenReason, UserSubredditsQuery, UserSubredditsQueryVariables } from "../../../api/types/gql";
 import type { Subreddit } from "../../gateway/types/subreddit";
 import { processSubredditGql } from "../../gateway/mappers/gql/subreddit";
@@ -20,7 +19,7 @@ const getIconForForbiddenReason = (reason: SubredditForbiddenReason) => {
 }
 
 export async function loadSubscriptions() {
-	if (!isLoggedIn.value) return;
+	if (!clientVars.isLoggedIn) return;
 
 	const payload = {
 		favoriteProfileIds: [] as string[],
@@ -79,5 +78,3 @@ export async function loadSubscriptions() {
 		payload
 	});
 }
-
-clientVars

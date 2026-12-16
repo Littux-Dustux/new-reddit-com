@@ -3,7 +3,7 @@ import { getUserSubredditPref } from "../../api/localhost";
 import { RedditAPIError } from "../../api/restErr";
 import type { GetModSubredditFeedPostElementsQuery, SubredditFeedElementsQuery, AdContextInput, FeedContextInput, GetModSubredditFeedPostElementsQueryVariables, PostFeedRange, PostFeedSort, SubredditFeedElementsQueryVariables } from "../../api/types/gql";
 import { getLogger } from "../../logging";
-import { getState } from "../../main";
+import { getState } from '../../state/utils';
 import { errToStr } from "../../utils/misc";
 import { makePostsListingStateGql } from "./mappers/gql/listing";
 import { gatedSubreddits, subredditPostsPage } from "./subredditPostsPage";

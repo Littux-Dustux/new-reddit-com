@@ -1,27 +1,12 @@
 import { getLogger } from "./logging";
 import { initAPIMigratorInterceptors } from "./apiMigrate";
-import { hydrateState, state as initialState, isLoggedIn } from "./state";
+import { hydrateState, state as initialState } from "./state";
 import { patchWebSocket } from "./apiMigrate/liveChat";
 import { setupSpaNavigation } from "./state/spaNavigation";
+import clientVars, { markClientLoaded } from "./state/clientVars";
 import { checkForUpdates } from "./api/github";
-import { loadClientVars } from "./state/clientVars";
 
 const logger = getLogger('init');
-
-
-export const userscriptLoaded = ((): Promise<void> => {
-	if (window.__MODREDDITCOM_REVIVED__) {
-		return Promise.resolve();
-	}
-
-	return new Promise((resolve) => {
-		window.addEventListener("rAPI-accessToken-ready", () => resolve(), { once: true });
-	});
-})();
-
-let markClientLoaded: (value: unknown) => void;
-export const clientLoaded = new Promise(r => markClientLoaded = r);
-
 
 const addScript = (url: string): Promise<HTMLScriptElement> => {
 	return new Promise((resolve, reject) => {
@@ -52,13 +37,13 @@ async function main() {
 		return;
 	}
 
-	await userscriptLoaded;
+	await clientVars.userscriptLoaded;
 	logger.dbg("Userscript loaded, loading client...");
 	if (!window.__MODREDDITCOM_REVIVED__.event.detail.accessToken) {
 		logger.err("Access token hasn't been fetched by the userscript. Falling back to anonymous token.");
-		isLoggedIn.value = false;
+		clientVars.isLoggedIn = false;
 	} else {
-		isLoggedIn.value = true;
+		clientVars.isLoggedIn = true;
 		await hydrateState();
 		logger.dbg("State hydrated");
 	}
@@ -85,8 +70,7 @@ async function main() {
 			window.clientLoaded = true;
 			markClientLoaded(true);
 			document.getElementById("logger-container")?.remove();
-			
-			loadClientVars();
+
 			checkForUpdates();
 
 			// Hack to load the required chunks
@@ -118,10 +102,3 @@ async function main() {
 };
 
 main();
-
-
-export type State = typeof initialState;
-
-export const getState = (): State => {
-	return window.store?.getState?.() ?? initialState
-}

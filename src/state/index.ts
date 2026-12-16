@@ -1,4 +1,4 @@
-import type { Award, AwardFromState } from '../apiMigrate/gateway/types/award';
+import type { AwardFromState } from '../apiMigrate/gateway/types/award';
 import type { Comment } from '../apiMigrate/gateway/types/comment';
 import type { Post } from '../apiMigrate/gateway/types/post';
 import type { Subreddit, SubredditAboutInfo } from '../apiMigrate/gateway/types/subreddit';
@@ -1059,7 +1059,4 @@ export const hydrateState = async () => {
 	loadSubscriptions();
 };
 
-
-export let isLoggedIn = {
-	value: false,
-};
+export type State = typeof state;

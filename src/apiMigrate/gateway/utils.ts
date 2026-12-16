@@ -1,7 +1,7 @@
 import { gqlFetch } from "../../api/gql";
 import { COMMENT_REGEX, POST_REGEX, SUBREDDIT_REGEX } from "../../constants";
 import { showToast, ToastType } from "../../logging";
-import { getState } from "../../main";
+import { getState } from '../../state/utils';
 import { userPrefs } from "../../state/addIdentity";
 import { isUserCurationActive } from "./listingPage";
 

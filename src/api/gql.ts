@@ -1,12 +1,12 @@
 import { GQL_URL } from "../constants";
 import { getLogger } from "../logging/logger";
 import { multiErrorToast } from "../logging/toast";
-import { isLoggedIn } from "../state";
 import { clientConfig } from "../features/settings";
 import { errToStr } from "../utils/misc";
 import { getCache, setCache } from "./caching";
 import { getRedditRequestHeaders, parseResponseAndStoreAuth } from "./helpers";
 import { RedditAPIError } from "./restErr";
+import clientVars from "../state/clientVars";
 
 const logger = getLogger("api:gql");
 
@@ -22,7 +22,7 @@ export async function gqlFetch<T = any, V = any>(
 	options.parseJSON ??= true;
 	options.cache ??= false;
 	options.maxCacheAge ??= 5 * 60_000;
-	options.anonymous ??= !isLoggedIn.value;
+	options.anonymous ??= !clientVars.isLoggedIn;
 
 	const payload = JSON.stringify(variables);
 	const cacheKey = operationName + "~" + payload;

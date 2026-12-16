@@ -1,4 +1,4 @@
-import { getState } from "../../../main";
+import { getState } from '../../../state/utils';
 import type { Comment } from "../types/comment";
 import { getRTJSONFirstText, getVoteStateNum } from "./common";
 import { getAuthorFlairFromR2Thing } from "./flair";

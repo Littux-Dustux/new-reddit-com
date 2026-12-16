@@ -1,17 +1,32 @@
 import { gqlFetch } from "../api/gql";
-import type { AgeCollectionStatus, AgeGatingQuery, AgeGatingQueryVariables } from "../api/types/gql";
 import { AGE_VERIFY_URL, SPEZ_LASER_EYES_ICON, SUBSCRIBED_SUB_NAMES_KEY } from "../constants";
 import { showToast, ToastType } from "../logging";
+import type { AgeCollectionStatus, AgeGatingQuery, AgeGatingQueryVariables } from "../api/types/gql";
+
+
+export let markClientLoaded: (value: unknown) => void;
 
 const clientVars = {
 	isAgeGated: false,
+	isLoggedIn: false,
 	loggedInUserId: 'loggedOut',
-	subscribedSubredditNames: [] as string[]
+	subscribedSubredditNames: [] as string[],
+	userscriptLoaded: ((): Promise<void> => {
+		if (window.__MODREDDITCOM_REVIVED__) {
+			return Promise.resolve();
+		}
+
+		return new Promise((resolve) => {
+			window.addEventListener("rAPI-accessToken-ready", () => resolve(), { once: true });
+		});
+	})(),
+	clientLoaded: new Promise(r => markClientLoaded = r)
 }
 
 export default clientVars;
 
-export async function loadClientVars() {
+
+async function loadClientVars() {
 	clientVars.subscribedSubredditNames = localStorage.getItem(`${clientVars.loggedInUserId}-${SUBSCRIBED_SUB_NAMES_KEY}`)?.split(',') ?? [];
 
 	const { ageInfo, ageCollectionStatus } = await gqlFetch<AgeGatingQuery, AgeGatingQueryVariables>(
@@ -46,3 +61,5 @@ export async function loadClientVars() {
 		}, 15_000)
 	}
 }
+
+clientVars.clientLoaded.then(loadClientVars);

@@ -1,3 +1,5 @@
+import { state, type State } from ".";
+
 type StateLoid = { loid: string, loidCreated: string, version: number, blob: string };
 
 export const getLoidState = (loidString?: string) => {
@@ -12,3 +14,6 @@ export const getLoidState = (loidString?: string) => {
 
 export const convertStateLoidToString = (loidState: StateLoid): string =>
 	`${loidState.loid}.${loidState.version}.${loidState.loidCreated}.${loidState.blob}`;
+export const getState = (): State => {
+	return window.store?.getState?.() ?? state;
+};

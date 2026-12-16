@@ -1,5 +1,5 @@
 import type { DevvitPostFragmentFragment, GetDevvitPostDataQuery } from "../../../api/types/gql";
-import { getState } from "../../../main";
+import { getState } from '../../../state/utils';
 import type { PostFlair } from "../types/flair";
 import type { Media, MediaRichtext, MediaText, Post } from "../types/post";
 import { antiGifFuckGifs, getVoteStateNum } from "./common";

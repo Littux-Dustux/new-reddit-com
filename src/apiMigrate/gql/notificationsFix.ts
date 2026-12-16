@@ -1,5 +1,5 @@
 import { gqlFetch } from "../../api/gql";
-import { getState } from "../../main";
+import { getState } from '../../state/utils';
 import { convertAnnouncementToNotification } from "./helpers/notifications";
 
 let clearLoadedTimeout: number | undefined;

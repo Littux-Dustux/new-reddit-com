@@ -3,7 +3,7 @@ import { getLogger } from "../../logging/logger";
 import { moreCommentsResponse, postCommentsResponse } from "./postCommentsPage";
 import { arcticShiftListing, blockedByUserNames, genericListingR2 } from "./listingPage";
 import { conversationsListing } from "./mappers/listing";
-import { getState } from "../../main";
+import { getState } from '../../state/utils';
 import { duplicates, submitPage } from "./submitPage";
 import { shouldUseArcticShiftHistory } from "./utils";
 import { processUserAbout } from "./mappers/user";
@@ -123,6 +123,7 @@ export const gatewayMigratorInterceptor: InterceptorHandler = async ({ url: targ
 
 		case "sidebar_insertion":
 		case "comments_page_insertion":
+		case "me":
 			return emptyResponse;
 
 		case "set_preferences":

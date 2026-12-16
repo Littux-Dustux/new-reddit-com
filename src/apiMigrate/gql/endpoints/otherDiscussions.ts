@@ -1,5 +1,5 @@
 import { getREST } from "../../../api/rest";
-import { getState } from "../../../main";
+import { getState } from '../../../state/utils';
 import { postAndCommentsListing } from "../../gateway/mappers/listing";
 
 

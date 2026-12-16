@@ -2,7 +2,7 @@ import { gqlFetch } from "../../api/gql";
 import { getREST } from "../../api/rest";
 import { RedditAPIError } from "../../api/restErr";
 import { getLogger } from "../../logging";
-import { getState } from "../../main";
+import { getState } from '../../state/utils';
 import { userPrefs } from "../../state/addIdentity";
 import { errToStr } from "../../utils/misc";
 import { addGqlCommentForestToState } from "./mappers/gql/comment";
@@ -142,7 +142,7 @@ export async function postCommentsResponseGql(postId: string, focusedCommentId: 
 
 
 		const subredditPageExtra = subredditName && params.include?.includes("structuredStyles")
-			? fetchSubredditPageExtra(subredditName, !isPreload, !isPreload)
+			? fetchSubredditPageExtra(subredditName, !(isPreload || isProfile), !isPreload)
 			: null;
 		const post = fetchedPostIds.has(postId) ? null : fetchPost(postId);
 		let commentForest: CommentForestTreesFragmentFragment;

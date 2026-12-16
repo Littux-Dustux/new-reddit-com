@@ -1,7 +1,7 @@
 import { gqlFetch } from "../../../api/gql";
 import { HOME_CURSOR_TTL, HOME_LAST_CURSOR_KEY } from "../../../constants";
 import { clientConfig, HomeFeedSource } from "../../../features/settings";
-import { getState } from "../../../main";
+import { getState } from '../../../state/utils';
 import { makePostsListingStateGql } from "../../gateway/mappers/gql/listing";
 import { makePostFeedKey } from "./makeListingKey";
 import type { GetModSubredditFeedPostElementsQuery, GetModSubredditFeedPostElementsQueryVariables } from "../../../api/types/gql";

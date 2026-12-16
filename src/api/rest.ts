@@ -6,10 +6,10 @@ import { getCache, setCache } from "./caching";
 import { getLogger } from "../logging";
 import { convertHeadersStringToObject, errToStr, truncText } from "../utils/misc";
 import { getRedditRequestHeaders, parseResponseAndStoreAuth } from "./helpers";
-import { isLoggedIn } from "../state";
 import { parseRedditError, RedditAPIError, tryParseJson } from "./restErr";
 import { clientConfig } from "../features/settings";
 import { REST_URL } from "../constants";
+import clientVars from "../state/clientVars";
 
 
 export interface RequestOptions {
@@ -36,7 +36,7 @@ const defaultHeaders = {
  * Base function to make authenticated requests to oauth.reddit.com.
  */
 export async function redditRequest<T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-	options.anonymous ??= !isLoggedIn.value;
+	options.anonymous ??= !clientVars.isLoggedIn;
 
 	const method = options.method || "GET";
 	const isGet = method === "GET";
